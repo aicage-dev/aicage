@@ -57,17 +57,28 @@ def _trim_screenshot(svg: str) -> str:
     if chrome.strip() and 'fill="#292929"' not in chrome:
         raise ValueError("Unexpected SVG content before the Rich terminal group.")
 
-    return without_title_style[: defs_end + len("</defs>")] + "\n\n    " + without_title_style[terminal_group.start() :]
+    return (
+        without_title_style[: defs_end + len("</defs>")]
+        + "\n\n    "
+        + without_title_style[terminal_group.start() :]
+    )
 
 
 def _trim_file(path: Path) -> None:
     """Replace one SVG file with its trimmed form."""
-    path.write_text(_trim_screenshot(path.read_text(encoding="utf-8")), encoding="utf-8")
+    path.write_text(
+        _trim_screenshot(path.read_text(encoding="utf-8")), encoding="utf-8"
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("svg", type=Path, nargs="+", help="Rich-generated Textual screenshot SVG to trim")
+    parser.add_argument(
+        "svg",
+        type=Path,
+        nargs="+",
+        help="Rich-generated Textual screenshot SVG to trim",
+    )
     arguments = parser.parse_args()
 
     for path in arguments.svg:
