@@ -101,7 +101,7 @@ class TextualInteractionTests(TestCase):
 
 
 class EditDraftWithTextualAppTests(TestCase):
-    def test__edit_draft_with_textual_app_prefills_and_consumes_cli_values(
+    def test__edit_draft_with_textual_app_ignores_cli_docker_socket(
         self,
     ) -> None:
         draft = _build_draft(
@@ -146,7 +146,7 @@ class EditDraftWithTextualAppTests(TestCase):
         self.assertEqual("--new", result.project_docker_args)
         self.assertEqual("--new", draft.agent_cfg.docker_args)
         self.assertEqual([], draft.agent_cfg.shares)
-        self.assertTrue(draft.agent_cfg.mounts.docker)
+        self.assertIsNone(draft.agent_cfg.mounts.docker)
         self.assertEqual("", parsed.docker_args)
         self.assertEqual([], parsed.shares)
         self.assertFalse(parsed.docker_socket)

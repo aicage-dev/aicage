@@ -83,7 +83,7 @@ class RunConfigDraftTests(TestCase):
         self.assertEqual([f"{Path('/repo/new').resolve()}:ro"], target.shares)
         self.assertEqual(["/repo/existing"], draft.agent_cfg.shares)
 
-    def test_prefill_for_overview_applies_cli_values_except_shares_and_extensions(self) -> None:
+    def test_prefill_for_overview_ignores_cli_docker_socket(self) -> None:
         draft = _build_draft(
             AgentConfig(
                 docker_args="--existing",
@@ -105,7 +105,7 @@ class RunConfigDraftTests(TestCase):
 
         self.assertEqual("--new", draft.agent_cfg.docker_args)
         self.assertEqual(["/repo/existing"], draft.agent_cfg.shares)
-        self.assertTrue(draft.agent_cfg.mounts.docker)
+        self.assertIsNone(draft.agent_cfg.mounts.docker)
         self.assertEqual(["existing"], draft.agent_cfg.extensions)
         self.assertEqual("aicage:existing", draft.agent_cfg.image_ref)
 

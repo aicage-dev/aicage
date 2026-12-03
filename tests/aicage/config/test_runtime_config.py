@@ -182,7 +182,7 @@ class RuntimeConfigTests(TestCase):
         store.save_global.assert_called_once_with(config)
         interaction.execute_operation.assert_not_called()
 
-    def test_configure_inherited_config_prefills_cli_values(self) -> None:
+    def test_configure_inherited_config_ignores_cli_docker_prefill(self) -> None:
         store = mock.Mock()
         config = _ProjectConfig(path="/", agents={})
         store.load_global.return_value = config
@@ -203,7 +203,7 @@ class RuntimeConfigTests(TestCase):
             draft: RunConfigDraft, _context: object, _agent: str
         ) -> object:
             self.assertEqual("-e GLOBAL_VAR=0", draft.agent_cfg.docker_args)
-            self.assertTrue(draft.agent_cfg.mounts.docker)
+            self.assertIsNone(draft.agent_cfg.mounts.docker)
             return self._selection_result()
 
         interaction = mock.Mock()

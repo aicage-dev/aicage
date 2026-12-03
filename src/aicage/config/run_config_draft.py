@@ -54,8 +54,6 @@ class RunConfigDraft:
         self.apply_cli_base()
         if self.parsed.docker_args:
             self.agent_cfg.docker_args = self.parsed.docker_args
-        if self.parsed.docker_socket:
-            self.agent_cfg.mounts.docker = True
 
     def apply_cli_extensions(self, agent_cfg: AgentConfig) -> None:
         if self.parsed is None or not self.parsed.extensions:
@@ -82,7 +80,7 @@ class RunConfigDraft:
         if self.parsed is None:
             return
         self.parsed.docker_args = ""
-        self.parsed.docker_socket = False
+        self.parsed.docker_socket = None
         self.parsed.shares = []
 
     def image_selection_changed(self) -> bool:
