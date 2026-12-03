@@ -333,8 +333,6 @@ class Overview(Container):
         if result is None:
             return
         source, key = result
-        if key in self._state.locked_mounts:
-            return
         values = (
             self._state.git_values
             if source is BuiltInShareSource.GIT_SUPPORT

@@ -42,9 +42,10 @@ def built_in_share_values(
     available_extensions: dict[str, ExtensionMetadata],
 ) -> list[BuiltInShareValue]:
     mounts_cfg = draft.effective_agent_cfg.mounts
-    inherited_agent_cfg = draft.inherited_project_cfg.agents.get(
+    inherited_mounts = draft.inherited_project_cfg.agents.get(
         draft.agent, AgentConfig()
-    )
+    ).mounts
+    local_mounts = draft.agent_cfg.mounts
     project_path = draft.project_path
     built_in_shares: list[BuiltInShareValue] = []
 
@@ -58,8 +59,8 @@ def built_in_share_values(
                 path=str(git_config),
                 persisted=mounts_cfg.gitconfig,
                 enabled=_built_in_share_enabled(mounts_cfg.gitconfig),
-                inherited=inherited_agent_cfg.locks_inherited_mount(
-                    MOUNT_GITCONFIG_KEY
+                inherited=_is_inherited_mount(
+                    local_mounts.gitconfig, inherited_mounts.gitconfig
                 ),
             )
         )
@@ -74,8 +75,8 @@ def built_in_share_values(
                 path=str(git_root),
                 persisted=mounts_cfg.gitroot,
                 enabled=_built_in_share_enabled(mounts_cfg.gitroot),
-                inherited=inherited_agent_cfg.locks_inherited_mount(
-                    MOUNT_GITROOT_KEY
+                inherited=_is_inherited_mount(
+                    local_mounts.gitroot, inherited_mounts.gitroot
                 ),
             )
         )
@@ -89,7 +90,7 @@ def built_in_share_values(
                 path="SSH socket",
                 persisted=mounts_cfg.ssh,
                 enabled=_built_in_share_enabled(mounts_cfg.ssh),
-                inherited=inherited_agent_cfg.locks_inherited_mount(MOUNT_SSH_KEY),
+                inherited=_is_inherited_mount(local_mounts.ssh, inherited_mounts.ssh),
             )
         )
 
@@ -104,8 +105,8 @@ def built_in_share_values(
                     path="GnuPG socket",
                     persisted=mounts_cfg.gnupg,
                     enabled=_built_in_share_enabled(mounts_cfg.gnupg),
-                    inherited=inherited_agent_cfg.locks_inherited_mount(
-                        MOUNT_GNUPG_KEY
+                    inherited=_is_inherited_mount(
+                        local_mounts.gnupg, inherited_mounts.gnupg
                     ),
                 )
             )
@@ -145,8 +146,11 @@ def _extension_share_values(
                     persisted=persisted,
                     enabled=_built_in_share_enabled(persisted),
                     row_key=row_key,
-                    inherited=inherited_agent_cfg.locks_inherited_extension_mount(
-                        extension_id
+                    inherited=(
+                        extension_id in inherited_agent_cfg.extensions
+                        and extension_id not in draft.agent_cfg.extension_mounts
+                        and inherited_agent_cfg.extension_mounts.get(extension_id)
+                        is True
                     ),
                 )
             )
@@ -168,3 +172,7 @@ def _built_in_share_enabled(persisted: bool | None) -> bool:
     if persisted is not None:
         return persisted
     return True
+
+
+def _is_inherited_mount(local: bool | None, inherited: bool | None) -> bool:
+    return local is None and inherited is not None
