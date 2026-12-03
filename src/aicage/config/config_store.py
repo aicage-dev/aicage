@@ -42,12 +42,9 @@ class SettingsStore:
             data = {}
         else:
             data = load_yaml(path)
-        config = _ProjectConfig.from_mapping(project_realpath, data)
-        config.remove_default_false_values()
-        return config
+        return _ProjectConfig.from_mapping(project_realpath, data)
 
     def save_project(self, project_realpath: Path, config: _ProjectConfig) -> None:
-        config.remove_default_false_values()
         self._save_yaml(self._project_path(project_realpath), config.to_mapping())
 
     def load_global(self) -> _ProjectConfig:
