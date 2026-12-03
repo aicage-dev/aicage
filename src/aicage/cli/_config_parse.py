@@ -48,7 +48,7 @@ def parse_config_command(
         and post_argv is None
         and len(remaining) == 1
     ):
-        scope: ConfigScope = "global" if config_action == "global" else "tree"
+        scope = ConfigScope.GLOBAL if config_action == "global" else ConfigScope.TREE
         return _config_update_args(opts, "", remaining[0], scope)
     if (
         remaining
@@ -75,7 +75,10 @@ def parse_config_command(
         return ConfigInfoArgs(config_scope)
     if config_agent is None:
         raise CliError(f"An agent is required with '--config {config_action}'.")
-    return _config_update_args(opts, "", config_agent, config_action)
+    update_scope = _config_scope(config_action)
+    if update_scope is None:
+        raise CliError("Configuration updates require a global or tree scope.")
+    return _config_update_args(opts, "", config_agent, update_scope)
 
 
 def _normalize_config_action(action: str) -> _ConfigAction:
@@ -177,8 +180,8 @@ def _remove_config_target(values: list[str]) -> tuple[str, ConfigScope | None]:
 
 
 def _config_scope(value: str) -> ConfigScope | None:
-    if value == "global":
-        return "global"
-    if value == "tree":
-        return "tree"
+    if value == ConfigScope.GLOBAL:
+        return ConfigScope.GLOBAL
+    if value == ConfigScope.TREE:
+        return ConfigScope.TREE
     return None
