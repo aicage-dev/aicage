@@ -52,8 +52,6 @@ class RunConfigDraft:
         if self.parsed is None:
             return
         self.apply_cli_base()
-        if self.parsed.docker_args:
-            self.agent_cfg.docker_args = self.parsed.docker_args
 
     def apply_cli_extensions(self, agent_cfg: AgentConfig) -> None:
         if self.parsed is None or not self.parsed.extensions:

@@ -124,7 +124,7 @@ class EditDraftWithTextualAppTests(TestCase):
                 extensions=[],
                 agent_image_ref="repo:ubuntu",
             ),
-            project_docker_args="--new",
+            project_docker_args="",
         )
 
         with mock.patch(
@@ -143,8 +143,8 @@ class EditDraftWithTextualAppTests(TestCase):
         self.assertIsInstance(result, ConfigSelectionResult)
         assert isinstance(result, ConfigSelectionResult)
         self.assertEqual("repo:ubuntu", result.selection.image_ref)
-        self.assertEqual("--new", result.project_docker_args)
-        self.assertEqual("--new", draft.agent_cfg.docker_args)
+        self.assertEqual("", result.project_docker_args)
+        self.assertEqual("", draft.agent_cfg.docker_args)
         self.assertEqual([], draft.agent_cfg.shares)
         self.assertIsNone(draft.agent_cfg.mounts.docker)
         self.assertEqual("", parsed.docker_args)
