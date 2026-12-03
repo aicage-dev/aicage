@@ -1,6 +1,6 @@
 from unittest import TestCase, mock
 
-from aicage.cli_types import ConfigUpdateArgs, ParsedArgs
+from aicage.cli_types import ConfigScope, ConfigUpdateArgs, ParsedArgs
 from aicage.config.project_config import AgentConfig
 from aicage.registry.image_selection.interaction import (
     BaseChoiceRequest,
@@ -73,7 +73,7 @@ class ConfigureRunTests(TestCase):
                 [],
                 menu="none",
                 extensions=["gcloud"],
-                scope="global",
+                scope=ConfigScope.GLOBAL,
             ),
         )
         selection = mock.Mock()
