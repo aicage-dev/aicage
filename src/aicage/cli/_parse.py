@@ -197,9 +197,7 @@ def parse_cli(argv: Sequence[str]) -> CliArgs:
 
     if opts.config is not None:
         config_tokens: list[str] = opts.config
-        parsed_config = _parse_config_command(
-            config_tokens, opts, remaining, post_argv
-        )
+        parsed_config = _parse_config_command(config_tokens, opts, remaining, post_argv)
         if (
             isinstance(parsed_config, ConfigUpdateArgs)
             and not sys.stdin.isatty()
