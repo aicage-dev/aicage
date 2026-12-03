@@ -21,6 +21,13 @@ MOUNT_GNUPG_KEY: str = "gnupg"
 MOUNT_SSH_KEY: str = "ssh"
 MOUNT_DOCKER_KEY: str = "docker"
 
+_TRI_STATE_MOUNT_KEYS: tuple[str, ...] = (
+    MOUNT_GITCONFIG_KEY,
+    MOUNT_GITROOT_KEY,
+    MOUNT_GNUPG_KEY,
+    MOUNT_SSH_KEY,
+)
+
 
 @dataclass
 class _AgentMounts:
@@ -73,6 +80,16 @@ class AgentConfig:
             for extension_id, enabled in self.extension_mounts.items()
             if enabled
         }
+
+    def locks_inherited_mount(self, key: str) -> bool:
+        if key == MOUNT_DOCKER_KEY:
+            return self.mounts.docker is True
+        if key in _TRI_STATE_MOUNT_KEYS:
+            return getattr(self.mounts, key) is not None
+        return False
+
+    def locks_inherited_extension_mount(self, extension_id: str) -> bool:
+        return self.extension_mounts.get(extension_id) is True
 
     @classmethod
     def from_mapping(cls, data: dict[str, Any]) -> "AgentConfig":

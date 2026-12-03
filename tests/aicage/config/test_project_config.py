@@ -8,6 +8,8 @@ from aicage.config.project_config import (
     _DOCKER_ARGS_KEY,
     _PROJECT_AGENTS_KEY,
     _PROJECT_PATH_KEY,
+    MOUNT_DOCKER_KEY,
+    MOUNT_SSH_KEY,
     AgentConfig,
     _AgentMounts,
     _ProjectConfig,
@@ -15,6 +17,20 @@ from aicage.config.project_config import (
 
 
 class _ProjectConfigTests(TestCase):
+    def test_locks_inherited_mount(self) -> None:
+        config = AgentConfig(mounts=_AgentMounts(ssh=False, docker=True))
+
+        self.assertTrue(config.locks_inherited_mount(MOUNT_SSH_KEY))
+        self.assertTrue(config.locks_inherited_mount(MOUNT_DOCKER_KEY))
+        self.assertFalse(AgentConfig().locks_inherited_mount(MOUNT_SSH_KEY))
+        self.assertFalse(AgentConfig().locks_inherited_mount(MOUNT_DOCKER_KEY))
+
+    def test_locks_inherited_extension_mount(self) -> None:
+        config = AgentConfig(extension_mounts={"gh": True, "gcloud": False})
+
+        self.assertTrue(config.locks_inherited_extension_mount("gh"))
+        self.assertFalse(config.locks_inherited_extension_mount("gcloud"))
+
     def test_remove_default_false_values(self) -> None:
         config = _ProjectConfig(
             path="/repo",

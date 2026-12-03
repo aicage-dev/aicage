@@ -50,12 +50,6 @@ class ShareSupportTests(TestCase):
 
         self.assertTrue(values[0].inherited)
 
-    def test_is_inherited_mount_locks_explicit_values(self) -> None:
-        self.assertTrue(_share_support._is_inherited_mount(None, True))
-        self.assertTrue(_share_support._is_inherited_mount(None, False))
-        self.assertFalse(_share_support._is_inherited_mount(False, True))
-        self.assertFalse(_share_support._is_inherited_mount(None, None))
-
     def test_built_in_share_values_does_not_lock_unset_inherited_extension_mount(
         self,
     ) -> None:
