@@ -98,6 +98,35 @@ class ConfigStoreTests(TestCase):
             self.assertEqual(project_cfg.to_mapping(), raw)
             self.assertIn("    extensions:\n      - java17\n", content)
 
+    def test_save_project_omits_default_false_values(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            projects_dir = Path(tmp_dir)
+            with mock.patch(
+                "aicage.config.config_store.PROJECTS_DIR", projects_dir
+            ):
+                store = SettingsStore()
+                project_path = projects_dir / "project"
+                project_path.mkdir(parents=True, exist_ok=True)
+                config = _ProjectConfig(
+                    path=str(project_path),
+                    agents={
+                        "codex": AgentConfig(
+                            mounts=_AgentMounts(docker=False),
+                            extension_mounts={"gh": False},
+                        )
+                    },
+                )
+
+                store.save_project(project_path, config)
+
+                saved = yaml.safe_load(
+                    store.project_config_path(project_path).read_text()
+                )
+
+        self.assertEqual(
+            {"path": str(project_path), "agents": {"codex": {}}}, saved
+        )
+
     def test_load_project_accepts_indentless_list(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             projects_dir = Path(tmp_dir)
@@ -118,6 +147,35 @@ class ConfigStoreTests(TestCase):
                 project_cfg = store.load_project(project_path)
 
             self.assertEqual(["java17"], project_cfg.agents["codex"].extensions)
+
+    def test_load_project_ignores_stored_default_false_values(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            projects_dir = Path(tmp_dir)
+            with mock.patch(
+                "aicage.config.config_store.PROJECTS_DIR", projects_dir
+            ):
+                store = SettingsStore()
+                project_path = projects_dir / "project"
+                project_path.mkdir(parents=True, exist_ok=True)
+                config_path = store.project_config_path(project_path)
+                config_path.write_text(
+                    f"""\
+path: {project_path}
+agents:
+  codex:
+    mounts:
+      docker: false
+    extension_mounts:
+      gh: false
+""",
+                    encoding="utf-8",
+                )
+
+                config = store.load_project(project_path)
+
+        agent_cfg = config.agents["codex"]
+        self.assertIsNone(agent_cfg.mounts.docker)
+        self.assertEqual({}, agent_cfg.extension_mounts)
 
     def test_load_global_returns_empty_config(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
