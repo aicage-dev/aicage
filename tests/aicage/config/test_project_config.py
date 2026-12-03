@@ -9,11 +9,29 @@ from aicage.config.project_config import (
     _PROJECT_AGENTS_KEY,
     _PROJECT_PATH_KEY,
     AgentConfig,
+    _AgentMounts,
     _ProjectConfig,
 )
 
 
 class _ProjectConfigTests(TestCase):
+    def test_remove_default_false_values(self) -> None:
+        config = _ProjectConfig(
+            path="/repo",
+            agents={
+                "codex": AgentConfig(
+                    mounts=_AgentMounts(docker=False),
+                    extension_mounts={"gh": False, "gcloud": True},
+                )
+            },
+        )
+
+        config.remove_default_false_values()
+
+        agent_cfg = config.agents["codex"]
+        self.assertIsNone(agent_cfg.mounts.docker)
+        self.assertEqual({"gcloud": True}, agent_cfg.extension_mounts)
+
     def test_from_mapping_applies_legacy_docker_args(self) -> None:
         data = {_PROJECT_AGENTS_KEY: {"codex": {}}, _DOCKER_ARGS_KEY: "--net=host"}
         cfg = _ProjectConfig.from_mapping(Path("/repo"), data)

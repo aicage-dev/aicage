@@ -65,6 +65,15 @@ class AgentConfig:
     shares: list[str] = field(default_factory=list)
     extension_mounts: dict[str, bool] = field(default_factory=dict)
 
+    def remove_default_false_values(self) -> None:
+        if self.mounts.docker is False:
+            self.mounts.docker = None
+        self.extension_mounts = {
+            extension_id: enabled
+            for extension_id, enabled in self.extension_mounts.items()
+            if enabled
+        }
+
     @classmethod
     def from_mapping(cls, data: dict[str, Any]) -> "AgentConfig":
         mounts = _AgentMounts.from_mapping(data.get(_AGENT_MOUNTS_KEY, {}) or {})
@@ -114,6 +123,10 @@ def _read_bool_dict_or_empty(value: Any) -> dict[str, bool]:
 class _ProjectConfig:
     path: str
     agents: dict[str, AgentConfig] = field(default_factory=dict)
+
+    def remove_default_false_values(self) -> None:
+        for agent_cfg in self.agents.values():
+            agent_cfg.remove_default_false_values()
 
     @classmethod
     def from_mapping(cls, project_path: Path, data: dict[str, Any]) -> "_ProjectConfig":
