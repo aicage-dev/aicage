@@ -101,9 +101,7 @@ class ConfigStoreTests(TestCase):
     def test_save_project_omits_default_false_values(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             projects_dir = Path(tmp_dir)
-            with mock.patch(
-                "aicage.config.config_store.PROJECTS_DIR", projects_dir
-            ):
+            with mock.patch("aicage.config.config_store.PROJECTS_DIR", projects_dir):
                 store = SettingsStore()
                 project_path = projects_dir / "project"
                 project_path.mkdir(parents=True, exist_ok=True)
@@ -123,9 +121,7 @@ class ConfigStoreTests(TestCase):
                     store.project_config_path(project_path).read_text()
                 )
 
-        self.assertEqual(
-            {"path": str(project_path), "agents": {"codex": {}}}, saved
-        )
+        self.assertEqual({"path": str(project_path), "agents": {"codex": {}}}, saved)
 
     def test_load_project_accepts_indentless_list(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -151,9 +147,7 @@ class ConfigStoreTests(TestCase):
     def test_load_project_ignores_stored_default_false_values(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             projects_dir = Path(tmp_dir)
-            with mock.patch(
-                "aicage.config.config_store.PROJECTS_DIR", projects_dir
-            ):
+            with mock.patch("aicage.config.config_store.PROJECTS_DIR", projects_dir):
                 store = SettingsStore()
                 project_path = projects_dir / "project"
                 project_path.mkdir(parents=True, exist_ok=True)

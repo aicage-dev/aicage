@@ -20,9 +20,7 @@ class ShareSupportTests(TestCase):
             ParsedArgs(False, "", "codex", [], False, []),
             _ProjectConfig(
                 path=str(project_path),
-                agents={
-                    "codex": AgentConfig(mounts=_AgentMounts(gitconfig=True))
-                },
+                agents={"codex": AgentConfig(mounts=_AgentMounts(gitconfig=True))},
             ),
         )
         with (
@@ -61,9 +59,7 @@ class ShareSupportTests(TestCase):
             ParsedArgs(False, "", "codex", [], False, []),
             _ProjectConfig(
                 path=str(project_path),
-                agents={
-                    "codex": AgentConfig(extensions=["gh"])
-                },
+                agents={"codex": AgentConfig(extensions=["gh"])},
             ),
         )
 

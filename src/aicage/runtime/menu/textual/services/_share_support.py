@@ -74,9 +74,7 @@ def built_in_share_values(
                 path=str(git_root),
                 persisted=mounts_cfg.gitroot,
                 enabled=_built_in_share_enabled(mounts_cfg.gitroot),
-                inherited=inherited_agent_cfg.locks_inherited_mount(
-                    MOUNT_GITROOT_KEY
-                ),
+                inherited=inherited_agent_cfg.locks_inherited_mount(MOUNT_GITROOT_KEY),
             )
         )
 
