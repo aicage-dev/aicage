@@ -149,8 +149,7 @@ def _extension_share_values(
                     inherited=(
                         extension_id in inherited_agent_cfg.extensions
                         and extension_id not in draft.agent_cfg.extension_mounts
-                        and inherited_agent_cfg.extension_mounts.get(extension_id)
-                        is True
+                        and persisted is not False
                     ),
                 )
             )
@@ -175,4 +174,4 @@ def _built_in_share_enabled(persisted: bool | None) -> bool:
 
 
 def _is_inherited_mount(local: bool | None, inherited: bool | None) -> bool:
-    return local is None and inherited is not None
+    return local is None and inherited is True

@@ -20,10 +20,7 @@ from aicage.config.project_config import AgentConfig, _ProjectConfig
 from aicage.config.run_config import RunConfig
 from aicage.config.run_config_draft import RunConfigDraft, _create_run_config_draft
 from aicage.registry.errors import RegistryError
-from aicage.runtime.docker_args.mount_preferences import (
-    apply_no_menu_cli_mount_preferences,
-    apply_no_menu_mount_defaults,
-)
+from aicage.runtime.docker_args.mount_preferences import apply_no_menu_mount_defaults
 from aicage.runtime.docker_args.resolve.resolver import resolve_docker_args
 from aicage.runtime.menu.interaction import RuntimeInteraction
 from aicage.runtime.menu.scope_change import ConfigScopeChange
@@ -90,7 +87,6 @@ def load_run_config(
         store, project_path, draft.project_cfg
     )
     if parsed is not None and parsed.menu == "none":
-        apply_no_menu_cli_mount_preferences(draft, context)
         apply_no_menu_mount_defaults(context, agent)
     mounts, env = resolve_docker_args(context, agent, parsed)
     if parsed is None or parsed.menu != "none":

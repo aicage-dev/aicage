@@ -92,7 +92,7 @@ class ConfigureRunTests(TestCase):
 
         self.assertEqual({}, draft.agent_cfg.extension_mounts)
 
-    def test_configure_run_does_not_apply_cli_mount_preferences_for_run(self) -> None:
+    def test_configure_run_applies_cli_mount_preferences_for_run(self) -> None:
         resolved = _none_interaction._NoneInteraction(mock.Mock())
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
@@ -116,10 +116,13 @@ class ConfigureRunTests(TestCase):
                 return_value=selection,
             ),
             mock.patch.object(draft, "apply_selection"),
+            mock.patch(
+                "aicage.runtime.menu._none_interaction.apply_cli_mount_preferences"
+            ) as cli_mount_preferences_mock,
         ):
             resolved.configure_run(draft, _build_context(), "codex")
 
-        self.assertIsNone(draft.agent_cfg.mounts.gitconfig)
+        cli_mount_preferences_mock.assert_called_once_with(draft)
 
     def test_configure_run_selects_configured_extensions_without_cli_extensions(
         self,
@@ -148,9 +151,7 @@ class ConfigureRunTests(TestCase):
         selection_interaction = select_mock.call_args.args[2]
         self.assertEqual(["gh"], selection_interaction.choose_extensions([]))
 
-    def test_configure_run_does_not_apply_cli_mount_preferences_for_git_off(
-        self,
-    ) -> None:
+    def test_configure_run_applies_cli_mount_preferences_for_git_off(self) -> None:
         resolved = _none_interaction._NoneInteraction(mock.Mock())
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
@@ -165,12 +166,15 @@ class ConfigureRunTests(TestCase):
                 return_value=selection,
             ),
             mock.patch.object(draft, "apply_selection"),
+            mock.patch(
+                "aicage.runtime.menu._none_interaction.apply_cli_mount_preferences"
+            ) as cli_mount_preferences_mock,
         ):
             resolved.configure_run(draft, _build_context(), "codex")
 
-        self.assertIsNone(draft.agent_cfg.mounts.gitconfig)
+        cli_mount_preferences_mock.assert_called_once_with(draft)
 
-    def test_configure_run_does_not_apply_cli_credential_preferences(self) -> None:
+    def test_configure_run_applies_cli_credential_preferences(self) -> None:
         resolved = _none_interaction._NoneInteraction(mock.Mock())
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
@@ -198,8 +202,8 @@ class ConfigureRunTests(TestCase):
         ):
             resolved.configure_run(draft, _build_context(), "codex")
 
-        self.assertIsNone(draft.agent_cfg.mounts.ssh)
-        self.assertIsNone(draft.agent_cfg.mounts.gnupg)
+        self.assertTrue(draft.agent_cfg.mounts.ssh)
+        self.assertFalse(draft.agent_cfg.mounts.gnupg)
 
 
 class ExecuteImageSetupTests(TestCase):

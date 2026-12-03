@@ -48,21 +48,15 @@ class SettingsStore:
         self._save_yaml(self._project_path(project_realpath), config.to_mapping())
 
     def load_global(self) -> _ProjectConfig:
-        config = self._load(GLOBAL_CONFIG_PATH, Path("/"))
-        config.remove_default_false_values()
-        return config
+        return self._load(GLOBAL_CONFIG_PATH, Path("/"))
 
     def save_global(self, config: _ProjectConfig) -> None:
-        config.remove_default_false_values()
         self._save_yaml(GLOBAL_CONFIG_PATH, config.to_mapping())
 
     def load_tree(self, directory_realpath: Path) -> _ProjectConfig:
-        config = self._load(self._tree_path(directory_realpath), directory_realpath)
-        config.remove_default_false_values()
-        return config
+        return self._load(self._tree_path(directory_realpath), directory_realpath)
 
     def save_tree(self, directory_realpath: Path, config: _ProjectConfig) -> None:
-        config.remove_default_false_values()
         self._save_yaml(self._tree_path(directory_realpath), config.to_mapping())
 
     def project_config_path(self, project_realpath: Path) -> Path:
