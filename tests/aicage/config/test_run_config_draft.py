@@ -70,6 +70,12 @@ class RunConfigDraftTests(TestCase):
         draft.persist_docker_args()
         self.assertEqual("--new", draft.agent_cfg.docker_args)
 
+    def test_persist_docker_args_keeps_config_without_cli_args(self) -> None:
+        draft = _build_draft(AgentConfig(docker_args="--existing"))
+
+        draft.persist_docker_args()
+        self.assertEqual("--existing", draft.agent_cfg.docker_args)
+
     def test_apply_cli_shares_replaces_and_normalizes_shares(self) -> None:
         draft = _build_draft(
             AgentConfig(shares=["/repo/existing"]),
@@ -83,7 +89,7 @@ class RunConfigDraftTests(TestCase):
         self.assertEqual([f"{Path('/repo/new').resolve()}:ro"], target.shares)
         self.assertEqual(["/repo/existing"], draft.agent_cfg.shares)
 
-    def test_prefill_for_overview_ignores_cli_docker_socket(self) -> None:
+    def test_prefill_for_overview_ignores_cli_docker_values(self) -> None:
         draft = _build_draft(
             AgentConfig(
                 docker_args="--existing",
@@ -103,7 +109,7 @@ class RunConfigDraftTests(TestCase):
 
         draft.prefill_for_overview()
 
-        self.assertEqual("--new", draft.agent_cfg.docker_args)
+        self.assertEqual("--existing", draft.agent_cfg.docker_args)
         self.assertEqual(["/repo/existing"], draft.agent_cfg.shares)
         self.assertIsNone(draft.agent_cfg.mounts.docker)
         self.assertEqual(["existing"], draft.agent_cfg.extensions)
