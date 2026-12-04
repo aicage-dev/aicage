@@ -186,7 +186,8 @@ class SignatureVerificationTests(TestCase):
             constants.COSIGN_IMAGE_REF,
         )
 
-    def test__verify_manifest_annotations_skips_non_aicage_repository(self) -> None:
+    @staticmethod
+    def test__verify_manifest_annotations_skips_non_aicage_repository() -> None:
         image_ref = "ghcr.io/other/test@sha256:abc"
         with mock.patch(
             "aicage.registry._signature._manifest_annotations"
@@ -194,8 +195,8 @@ class SignatureVerificationTests(TestCase):
             _signature._verify_manifest_annotations(image_ref)
         annotations_mock.assert_not_called()
 
+    @staticmethod
     def test__verify_manifest_annotations_accepts_expected_official_annotations(
-        self,
     ) -> None:
         image_ref = _UTIL_DIGEST_REF
         annotations = {
@@ -208,8 +209,8 @@ class SignatureVerificationTests(TestCase):
         ):
             _signature._verify_manifest_annotations(image_ref)
 
+    @staticmethod
     def test__verify_manifest_annotations_accepts_credential_agent_annotations(
-        self,
     ) -> None:
         annotations = {
             "org.opencontainers.image.source": constants.IMAGE_UTIL_SOURCE_URL,
