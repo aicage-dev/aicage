@@ -34,9 +34,7 @@ class BaseSupportTests(TestCase):
         draft = _create_run_config_draft(
             project_path,
             "codex",
-            _ProjectConfig(
-                path=str(project_path), agents={"codex": AgentConfig()}
-            ),
+            _ProjectConfig(path=str(project_path), agents={"codex": AgentConfig()}),
             ParsedArgs(False, "", "codex", [], False, []),
             _ProjectConfig(
                 path=str(project_path),

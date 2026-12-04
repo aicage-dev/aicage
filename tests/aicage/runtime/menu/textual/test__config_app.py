@@ -284,8 +284,9 @@ class ConfigAppTests(TestCase):
         edit_mock.assert_called_once_with("base")
 
     @staticmethod
-    def test_on_overview_edit_custom_share_requested_opens_custom_share_editor(
-    ) -> None:
+    def test_on_overview_edit_custom_share_requested_opens_custom_share_editor() -> (
+        None
+    ):
         app = _build_app(
             agent_cfg=AgentConfig(base="ubuntu", shares=["/test-tmp/project/logs"])
         )

@@ -245,8 +245,7 @@ class BuiltInShareConfirmScreenTests(TestCase):
         self.assertEqual([], details)
 
     @staticmethod
-    def test_on_selection_list_selection_toggled_syncs_extension_group_rows(
-    ) -> None:
+    def test_on_selection_list_selection_toggled_syncs_extension_group_rows() -> None:
         screen = host_access_confirm_screen.HostAccessConfirmScreen(
             [],
             [],

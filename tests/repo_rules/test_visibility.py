@@ -513,9 +513,7 @@ def _collect_symbol_usage(modules: dict[str, _ModuleInfo]) -> dict[str, set[str]
     return usage
 
 
-def _collect_from_imports_all(
-    modules: dict[str, _ModuleInfo]
-) -> dict[str, set[str]]:
+def _collect_from_imports_all(modules: dict[str, _ModuleInfo]) -> dict[str, set[str]]:
     usage: dict[str, set[str]] = {}
     for info in modules.values():
         current_package = _current_package(info.name, info.path)
@@ -530,9 +528,7 @@ def _collect_from_imports_all(
     return usage
 
 
-def _collect_attribute_usages(
-    modules: dict[str, _ModuleInfo]
-) -> dict[str, set[str]]:
+def _collect_attribute_usages(modules: dict[str, _ModuleInfo]) -> dict[str, set[str]]:
     """Collect symbol usages via attribute access (e.g. ``module.symbol``)."""
     usage: dict[str, set[str]] = {}
     module_names = set(modules)

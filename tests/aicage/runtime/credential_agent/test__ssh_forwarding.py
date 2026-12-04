@@ -209,8 +209,7 @@ class SshForwardingTests(TestCase):
         self.assertIn("continuing without it", logs.output[0])
 
     @staticmethod
-    def test_prepare_host_ssh_agent_loads_missing_protected_key_interactively(
-    ) -> None:
+    def test_prepare_host_ssh_agent_loads_missing_protected_key_interactively() -> None:
         socket = Path("/test-tmp/ssh-agent.sock")
         key = Path("/test-tmp/.ssh/id_ed25519")
         with (
@@ -427,8 +426,7 @@ class SshForwardingTests(TestCase):
         )
 
     @staticmethod
-    def test_reload_ssh_keys_loads_missing_key_with_an_empty_passphrase(
-    ) -> None:
+    def test_reload_ssh_keys_loads_missing_key_with_an_empty_passphrase() -> None:
         resource = _resources([_CredentialProtocol.SSH])[0]
         key = Path("/test-tmp/.ssh/id_ed25519")
         with (
@@ -453,8 +451,7 @@ class SshForwardingTests(TestCase):
         )
 
     @staticmethod
-    def test_reload_ssh_keys_prompts_only_after_empty_passphrase_load_fails(
-    ) -> None:
+    def test_reload_ssh_keys_prompts_only_after_empty_passphrase_load_fails() -> None:
         resource = _resources([_CredentialProtocol.SSH])[0]
         key = Path("/test-tmp/.ssh/id_ed25519")
         with (

@@ -116,8 +116,14 @@ class ConfigParseTests(TestCase):
 
     def test_parse_config_command_rejects_invalid_update_options(self) -> None:
         for options, message in (
-            (_options(dry_run=True), "--dry-run cannot be used when updating configuration."),
-            (_options(acp_wsl=True), "--acp-wsl cannot be used when updating configuration."),
+            (
+                _options(dry_run=True),
+                "--dry-run cannot be used when updating configuration.",
+            ),
+            (
+                _options(acp_wsl=True),
+                "--acp-wsl cannot be used when updating configuration.",
+            ),
         ):
             with self.subTest(options=options):
                 with self.assertRaises(CliError) as raised:

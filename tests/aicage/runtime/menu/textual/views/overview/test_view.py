@@ -176,8 +176,7 @@ class OverviewTests(TestCase):
         )
 
     @staticmethod
-    def test_on_selection_list_selection_toggled_syncs_extension_group_rows(
-    ) -> None:
+    def test_on_selection_list_selection_toggled_syncs_extension_group_rows() -> None:
         overview = Overview(
             "codex",
             "/test-tmp/project",

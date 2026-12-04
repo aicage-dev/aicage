@@ -116,7 +116,9 @@ class ShareResolverTests(TestCase):
                 path=str(cwd / "project"),
                 agents={
                     "codex": AgentConfig(
-                        extensions=["gh"], extension_mounts={"gh": True}, shares=["data"]
+                        extensions=["gh"],
+                        extension_mounts={"gh": True},
+                        shares=["data"],
                     )
                 },
             )

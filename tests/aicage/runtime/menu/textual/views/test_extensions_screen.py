@@ -269,8 +269,7 @@ class ExtensionsScreenTests(TestCase):
         cancel_button.focus.assert_called_once_with()
 
     @staticmethod
-    def test_action_focus_next_field_uses_default_navigation_outside_checkbox(
-    ) -> None:
+    def test_action_focus_next_field_uses_default_navigation_outside_checkbox() -> None:
         option = _option("gh", "GitHub CLI", "Desc")
         screen = screen_module.ExtensionsScreen([option], [])
 
@@ -280,8 +279,7 @@ class ExtensionsScreenTests(TestCase):
         focus_next_mock.assert_called_once_with()
 
     @staticmethod
-    def test_action_focus_previous_field_moves_from_buttons_to_checkbox(
-    ) -> None:
+    def test_action_focus_previous_field_moves_from_buttons_to_checkbox() -> None:
         options = [
             _option("gh", "GitHub CLI", "Desc"),
             _option("act", "act", "Desc"),
@@ -295,8 +293,7 @@ class ExtensionsScreenTests(TestCase):
         focus_checkbox_mock.assert_called_once_with(1)
 
     @staticmethod
-    def test_action_focus_previous_field_moves_from_checkbox_to_buttons(
-    ) -> None:
+    def test_action_focus_previous_field_moves_from_checkbox_to_buttons() -> None:
         option = _option("gh", "GitHub CLI", "Desc")
         screen = screen_module.ExtensionsScreen([option], [])
         screen.focused = mock.Mock(spec=Checkbox)

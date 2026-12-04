@@ -196,8 +196,9 @@ class SignatureVerificationTests(TestCase):
         annotations_mock.assert_not_called()
 
     @staticmethod
-    def test__verify_manifest_annotations_accepts_expected_official_annotations(
-    ) -> None:
+    def test__verify_manifest_annotations_accepts_expected_official_annotations() -> (
+        None
+    ):
         image_ref = _UTIL_DIGEST_REF
         annotations = {
             "org.opencontainers.image.source": constants.IMAGE_UTIL_SOURCE_URL,
@@ -210,8 +211,9 @@ class SignatureVerificationTests(TestCase):
             _signature._verify_manifest_annotations(image_ref)
 
     @staticmethod
-    def test__verify_manifest_annotations_accepts_credential_agent_annotations(
-    ) -> None:
+    def test__verify_manifest_annotations_accepts_credential_agent_annotations() -> (
+        None
+    ):
         annotations = {
             "org.opencontainers.image.source": constants.IMAGE_UTIL_SOURCE_URL,
             "org.opencontainers.image.title": "aicage-image-util credential agent",

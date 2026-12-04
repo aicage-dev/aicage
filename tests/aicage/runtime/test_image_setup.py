@@ -82,8 +82,7 @@ class PrepareImageTests(TestCase):
         interaction.execute_image_setup.assert_called_once_with(run_config, False)
 
     @staticmethod
-    def test_prepare_image_skips_execution_when_only_confirmation_declined(
-    ) -> None:
+    def test_prepare_image_skips_execution_when_only_confirmation_declined() -> None:
         run_config = mock.Mock()
         run_config.selection.agent_image_ref = "repo:tag"
         interaction = mock.Mock(confirm_image_update=mock.Mock(return_value=False))

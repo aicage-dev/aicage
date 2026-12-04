@@ -55,7 +55,9 @@ class ConfigureRunTests(TestCase):
             selection_interaction.choose_extensions([]),
         )
         self.assertEqual(["extra"], context.project_cfg.agents["codex"].extensions)
-        self.assertEqual(["/test-tmp/project/logs"], context.project_cfg.agents["codex"].shares)
+        self.assertEqual(
+            ["/test-tmp/project/logs"], context.project_cfg.agents["codex"].shares
+        )
         self.assertEqual([], draft.agent_cfg.extensions)
         apply_mock.assert_called_once_with(selection)
         persist_docker_args_mock.assert_not_called()

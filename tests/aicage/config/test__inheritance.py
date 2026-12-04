@@ -142,7 +142,9 @@ class InheritanceTests(TestCase):
     def test_merge_project_configs_keeps_inherited_share_access_mode(self) -> None:
         config = inheritance.merge_project_configs(
             [
-                _ProjectConfig(path="/", agents={"codex": AgentConfig(shares=["data:ro"])}),
+                _ProjectConfig(
+                    path="/", agents={"codex": AgentConfig(shares=["data:ro"])}
+                ),
                 _ProjectConfig(
                     path="/project", agents={"codex": AgentConfig(shares=["data"])}
                 ),

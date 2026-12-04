@@ -408,7 +408,9 @@ class RuntimeConfigTests(TestCase):
             run_config.context.project_cfg.agents["codex"].mounts.gitconfig
         )
         self.assertFalse(run_config.context.project_cfg.agents["codex"].mounts.gitroot)
-        self.assertEqual(["cli"], run_config.context.project_cfg.agents["codex"].extensions)
+        self.assertEqual(
+            ["cli"], run_config.context.project_cfg.agents["codex"].extensions
+        )
         self.assertIsNone(updated_cfg.agents["codex"].mounts.gitconfig)
         self.assertIsNone(updated_cfg.agents["codex"].mounts.gitroot)
         self.assertEqual("--existing", updated_cfg.agents["codex"].docker_args)

@@ -44,7 +44,9 @@ class CustomShareFlowTests(TestCase):
             state.custom_shares,
         )
 
-    def test_add_custom_share_rejects_existing_host_with_different_access_mode(self) -> None:
+    def test_add_custom_share_rejects_existing_host_with_different_access_mode(
+        self,
+    ) -> None:
         state = OverviewState(None, [], [CustomShareValue("/test-tmp/logs")], False)
         draft = _build_draft(
             AgentConfig(), ParsedArgs(False, "", "codex", [], False, [])

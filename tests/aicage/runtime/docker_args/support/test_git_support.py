@@ -65,11 +65,12 @@ class GitSupportTests(TestCase):
             )
 
     def test_detected_git_mounts_ignores_mount_preferences(self) -> None:
-        with mock.patch(
-            f"{_MODULE}.resolve_git_config_path",
-            return_value=Path("/gitconfig"),
-        ), mock.patch(
-            "pathlib.Path.exists", return_value=True
+        with (
+            mock.patch(
+                f"{_MODULE}.resolve_git_config_path",
+                return_value=Path("/gitconfig"),
+            ),
+            mock.patch("pathlib.Path.exists", return_value=True),
         ):
             self.assertEqual(
                 {MOUNT_GITCONFIG_KEY}, git_support._detected_git_mounts(Path("/repo"))
