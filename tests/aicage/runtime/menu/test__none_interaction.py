@@ -207,7 +207,8 @@ class ConfigureRunTests(TestCase):
 
 
 class ExecuteImageSetupTests(TestCase):
-    def test_execute_image_setup(self) -> None:
+    @staticmethod
+    def test_execute_image_setup() -> None:
         reporter = mock.Mock()
         resolved = _none_interaction._NoneInteraction(reporter)
         run_config = mock.Mock()
@@ -223,7 +224,8 @@ class ExecuteImageSetupTests(TestCase):
 
 
 class ExecuteOperationTests(TestCase):
-    def test_execute_operation(self) -> None:
+    @staticmethod
+    def test_execute_operation() -> None:
         reporter = mock.Mock()
         resolved = _none_interaction._NoneInteraction(reporter)
         operation = mock.Mock()
