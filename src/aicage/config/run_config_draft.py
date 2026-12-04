@@ -19,9 +19,6 @@ class RunConfigDraft:
     initial_base: str | None
     initial_image_ref: str | None
     initial_extensions: list[str]
-    # TODO better subtitle, other parts use _GLOBAL_SCOPE_TITLE and _TREE_SCOPE_TITLE, constants only used once but all
-    #  central
-    scope_title: str = "container config"
     scope: ConfigScope = ConfigScope.PROJECT
     scope_config_exists: dict[ConfigScope, bool] = field(default_factory=dict)
     pending_git_mounts: set[str] = field(default_factory=set)
