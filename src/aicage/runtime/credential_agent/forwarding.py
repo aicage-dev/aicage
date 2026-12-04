@@ -7,7 +7,6 @@ from functools import partial
 
 from aicage.config.context import ConfigContext
 from aicage.config.project_config import AgentConfig
-from aicage.reporting import OperationReporter
 from aicage.runtime.run_args import EnvVar, MountSpec
 
 from ._env import _credential_agent_user
@@ -54,11 +53,10 @@ def plan_credentials(
 
 def prepare_credentials(
     plan: _CredentialPlan,
-    reporter: OperationReporter,
     *,
     interactive: bool,
 ) -> CredentialSetup:
-    return CredentialSetup(plan, _prepare_plan(plan, reporter, interactive=interactive))
+    return CredentialSetup(plan, _prepare_plan(plan, interactive=interactive))
 
 
 @contextmanager
@@ -112,7 +110,7 @@ def _credential_plan(context: ConfigContext, agent: str) -> _CredentialPlan:
 
 
 def _prepare_plan(
-    plan: _CredentialPlan, reporter: OperationReporter, *, interactive: bool
+    plan: _CredentialPlan, *, interactive: bool
 ) -> list[_CredentialResource]:
     if plan.ssh_plan is not None:
         _prepare_ssh_forwarding(plan.ssh_plan, interactive=interactive)
