@@ -3,6 +3,8 @@ from pathlib import Path
 from typing import Protocol
 
 
+# TODO is the entire Reporter setup left over from whern aicage set up config with prompts but then also with Textual?
+# I tried tracking where method arg is passed through and the list until it was actually used was scaringly long
 class OperationReporter(Protocol):
     def on_phase_started(self, phase: str, message: str, log_path: Path) -> None: ...
 
