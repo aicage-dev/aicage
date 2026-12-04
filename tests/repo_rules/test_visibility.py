@@ -134,8 +134,8 @@ class VisibilityRulesTests(TestCase):
         repo_root = _repo_root()
         src_dir = repo_root / "src"
         modules = _collect_module_info(src_dir)
-        from_imports = _collect_from_imports_all(modules, src_dir)
-        attribute_usages = _collect_attribute_usages(modules, src_dir)
+        from_imports = _collect_from_imports_all(modules)
+        attribute_usages = _collect_attribute_usages(modules)
         script_targets = _project_script_targets(repo_root)
         violations: list[str] = []
         for module_name, info in modules.items():
@@ -514,7 +514,7 @@ def _collect_symbol_usage(modules: dict[str, _ModuleInfo]) -> dict[str, set[str]
 
 
 def _collect_from_imports_all(
-    modules: dict[str, _ModuleInfo], src_dir: Path
+    modules: dict[str, _ModuleInfo]
 ) -> dict[str, set[str]]:
     usage: dict[str, set[str]] = {}
     for info in modules.values():
@@ -531,7 +531,7 @@ def _collect_from_imports_all(
 
 
 def _collect_attribute_usages(
-    modules: dict[str, _ModuleInfo], src_dir: Path
+    modules: dict[str, _ModuleInfo]
 ) -> dict[str, set[str]]:
     """Collect symbol usages via attribute access (e.g. ``module.symbol``)."""
     usage: dict[str, set[str]] = {}
