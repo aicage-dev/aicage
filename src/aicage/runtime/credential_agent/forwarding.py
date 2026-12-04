@@ -96,11 +96,12 @@ def _credential_plan(context: ConfigContext, agent: str) -> _CredentialPlan:
     gpg_plan: _GpgForwardingPlan | None = None
     ssh_plan: _SshForwardingPlan | None = None
     if agent_cfg.mounts.ssh:
-        ssh_plan = _ssh_forwarding()
-        mounts.extend(ssh_plan.mounts)
-        env.extend(ssh_plan.env)
-        if ssh_plan.requires_sidecar:
+        forwarding = _ssh_forwarding()
+        mounts.extend(forwarding.mounts)
+        env.extend(forwarding.env)
+        if forwarding.requires_sidecar:
             protocols.append(_CredentialProtocol.SSH)
+        ssh_plan = forwarding
 
     if _gpg_enabled(context, agent):
         gpg_plan = _gpg_forwarding()
