@@ -278,9 +278,7 @@ class ParseCliTests(TestCase):
         self.assertTrue(parsed.git)
 
     def test_parse_cli_config_update_accepts_agent_without_separator(self) -> None:
-        parsed = parse_cli(
-            ["--config", "tree", "--extension", "gh", "codex"]
-        )
+        parsed = parse_cli(["--config", "tree", "--extension", "gh", "codex"])
 
         assert isinstance(parsed, ConfigUpdateArgs)
         self.assertEqual("tree", parsed.scope)
@@ -288,9 +286,7 @@ class ParseCliTests(TestCase):
         self.assertEqual(["gh"], parsed.extensions)
 
     def test_parse_cli_config_update_accepts_options_after_agent(self) -> None:
-        parsed = parse_cli(
-            ["--config", "tree", "codex", "--extension", "gh"]
-        )
+        parsed = parse_cli(["--config", "tree", "codex", "--extension", "gh"])
 
         assert isinstance(parsed, ConfigUpdateArgs)
         self.assertEqual("tree", parsed.scope)
