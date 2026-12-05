@@ -228,9 +228,7 @@ class ResolverTests(TestCase):
             )
         }
 
-    def _build_context(
-        self, project_path: Path
-    ) -> tuple[ProjectConfig, ConfigContext]:
+    def _build_context(self, project_path: Path) -> tuple[ProjectConfig, ConfigContext]:
         project_cfg = ProjectConfig(
             path=str(project_path), agents={"codex": AgentConfig()}
         )

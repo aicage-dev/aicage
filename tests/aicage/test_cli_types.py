@@ -44,7 +44,9 @@ class ParsedArgsTests(TestCase):
 
 class ConfigScopeTests(TestCase):
     def test_configuration_title_returns_scope_configuration_title(self) -> None:
-        self.assertEqual("project configuration", ConfigScope.PROJECT.configuration_title)
+        self.assertEqual(
+            "project configuration", ConfigScope.PROJECT.configuration_title
+        )
         self.assertEqual("global configuration", ConfigScope.GLOBAL.configuration_title)
         self.assertEqual(
             "directory tree configuration", ConfigScope.TREE.configuration_title

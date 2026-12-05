@@ -88,7 +88,9 @@ def parse_config_command(
     values = config_tokens[1:]
     if len(values) != 1:
         raise CliError(f"An agent is required with '--config {config_action}'.")
-    return _config_update_args(opts, "", values[0], _CONFIG_ACTION_SCOPES[config_action])
+    return _config_update_args(
+        opts, "", values[0], _CONFIG_ACTION_SCOPES[config_action]
+    )
 
 
 def _normalize_config_action(action: str) -> _ConfigAction:

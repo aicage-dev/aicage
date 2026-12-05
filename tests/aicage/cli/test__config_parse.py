@@ -3,7 +3,12 @@ from unittest import TestCase
 
 from aicage.cli._config_parse import parse_config_command
 from aicage.cli._errors import CliError
-from aicage.cli_types import ConfigInfoArgs, ConfigRemoveArgs, ConfigScope, ConfigUpdateArgs
+from aicage.cli_types import (
+    ConfigInfoArgs,
+    ConfigRemoveArgs,
+    ConfigScope,
+    ConfigUpdateArgs,
+)
 
 
 class ConfigParseTests(TestCase):
