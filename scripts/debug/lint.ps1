@@ -93,15 +93,16 @@ try {
     Write-Output "Validate Python with pylint"
     $env:PYTHONPATH = "src"
     Invoke-Tool "pylint" { pylint @pylintArguments }
-} finally {
+}
+finally {
     $env:PYTHONPATH = $previousPythonPath
 }
 
 Write-Output "Validate PowerShell scripts with PowerShell"
 docker run --rm `
-  --mount "type=bind,src=$repoRoot,dst=/workspace,readonly" `
-  mcr.microsoft.com/powershell:latest `
-  pwsh -NoProfile -Command '
+    --mount "type=bind,src=$repoRoot,dst=/workspace,readonly" `
+    mcr.microsoft.com/powershell:latest `
+    pwsh -NoProfile -Command '
     $scripts = Get-ChildItem -Path /workspace -Recurse -Force -File -Filter *.ps1 |
       Where-Object {
         $_.FullName -notlike "/workspace/.git/*" -and

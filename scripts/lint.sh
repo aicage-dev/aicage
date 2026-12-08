@@ -14,7 +14,7 @@ pymarkdown \
   --config .github/linters/.pymarkdown.json \
   scan \
   --recurse \
-  --exclude '**/.venv*/**'  \
+  --exclude '**/.venv*/**' \
   --exclude '**/.git/**' \
   .
 
