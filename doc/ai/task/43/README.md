@@ -27,9 +27,9 @@ available without repeatedly forwarding it as a method argument.
 
 ## Desired design
 
-Dependency injection should be used as a general project architecture pattern. Python does not require a framework or
-container to do this: explicit composition roots and constructor-injected services are sufficient unless later needs
-justify a library.
+Dependency injection is a general project architecture pattern. Aicage uses `dependency-injector` for provider
+definitions, object lifetime, and test overrides. It should make the service graph explicit without turning every
+module or helper into a class.
 
 Runtime-scoped dependencies should be constructed at an application boundary and injected into the services that use
 them. For example, the Textual execution path creates an execution-scoped reporter that is attached to one execution
@@ -54,22 +54,29 @@ reporter. A service that needs reporting receives its reporter through construct
 Do not use a global variable or `ContextVar` as a shortcut for this. That would hide a runtime dependency and make
 worker-thread lifecycle and tests less clear. Do not add UI/runtime state to `RunConfig`, which is configuration data.
 
+## Architecture decisions
+
+- Use `dependency-injector` as the DI container.
+- Use an application container for process-lifetime dependencies and an execution container for one Textual or
+  noninteractive execution.
+- `OperationReporter` belongs to the execution container. It is never an application singleton.
+- Preserve method arguments for operation input such as `RunConfig`, image references, choices, paths, and parsed CLI
+  values. Inject services and adapters instead.
+- Keep pure functions, parsing, selection logic, and value objects outside the container.
+- Use provider overrides for test doubles. Do not reintroduce module monkeypatching merely to bypass container setup.
+- `@inject` / `Provide[...]` may be used where they make a service declaration clearer. Dynamic execution-scoped
+  dependencies must still have an explicit owner and lifetime boundary.
+
+The initial PoC proves that an execution-scoped reporter can be supplied through the Textual execution path and the
+noninteractive path. Its per-operation `wire()` / `unwire()` implementation is intentionally provisional; do not use
+it as the permanent repository-wide scoping design.
+
+See [MIGRATION.md](MIGRATION.md) for the target container shape, migration blocks, and acceptance criteria.
+
 ## Implementation order
 
-1. Establish the general DI conventions before refactoring reporter plumbing.
-   - Identify composition roots and execution scopes.
-   - Define conventions for constructor injection, object ownership, and test construction.
-   - Select an initial small set of runtime services; do not mechanically turn every module into a class.
-   - Decide whether explicit factories are sufficient or whether a DI library solves a demonstrated problem.
-
-2. Refactor operation reporting using those conventions.
-   - Start with the registry/Docker image-operation path, where `OperationReporter` forwarding is deepest.
-   - Construct the relevant operation services at the Textual and noninteractive execution boundaries.
-   - Preserve the current lazy host-version-check then version-check-image fallback.
-   - Preserve Textual worker-thread dispatch and its screen-attachment lifecycle.
-   - Keep error reporting and file logs working in every execution mode.
-
-3. Apply the established DI approach to other repeated runtime-service plumbing where it provides a clear benefit.
+Follow the staged plan in [MIGRATION.md](MIGRATION.md). The reporter migration is the first production slice, not a
+reason to rewrite all code in one change.
 
 ## Non-goals
 
