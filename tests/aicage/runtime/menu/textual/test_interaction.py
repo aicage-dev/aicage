@@ -14,7 +14,9 @@ from .._test_support import _build_application_container, _build_context, _build
 
 class ConfigureRunTests(TestCase):
     def test_configure_run(self) -> None:
-        resolved = interaction.TextualInteraction(_build_application_container(ExecutionReporter()))
+        resolved = interaction.TextualInteraction(
+            _build_application_container(ExecutionReporter())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
             ParsedArgs(False, "", "codex", [], False, [], menu="ui"),
@@ -42,7 +44,9 @@ class ExecuteImageSetupTests(TestCase):
     @staticmethod
     def test_execute_image_setup() -> None:
         reporter = ExecutionReporter()
-        resolved = interaction.TextualInteraction(_build_application_container(reporter))
+        resolved = interaction.TextualInteraction(
+            _build_application_container(reporter)
+        )
         run_config = mock.Mock()
 
         with mock.patch(
@@ -58,7 +62,9 @@ class ExecuteUtilityImageSetupTests(TestCase):
     @staticmethod
     def test_execute_utility_image_setup() -> None:
         reporter = ExecutionReporter()
-        resolved = interaction.TextualInteraction(_build_application_container(reporter))
+        resolved = interaction.TextualInteraction(
+            _build_application_container(reporter)
+        )
 
         with mock.patch(
             "aicage.runtime.menu.textual.interaction.UtilityImageSetupApp"
@@ -87,7 +93,9 @@ class TextualInteractionTests(TestCase):
     def test_reporter(self) -> None:
         reporter = ExecutionReporter()
 
-        resolved = interaction.TextualInteraction(_build_application_container(reporter))
+        resolved = interaction.TextualInteraction(
+            _build_application_container(reporter)
+        )
 
         self.assertIs(reporter, resolved.reporter)
 
@@ -221,9 +229,9 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(KeyboardInterrupt),
         ):
-            interaction.TextualInteraction(_build_application_container(ExecutionReporter())).confirm_image_update(
-                "repo:tag"
-            )
+            interaction.TextualInteraction(
+                _build_application_container(ExecutionReporter())
+            ).confirm_image_update("repo:tag")
 
     def test_execute_image_setup_raises_app_error(self) -> None:
         run_config = mock.Mock()
@@ -235,7 +243,9 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(RuntimeError),
         ):
-            interaction.TextualInteraction(_build_application_container(ExecutionReporter())).execute_image_setup(
+            interaction.TextualInteraction(
+                _build_application_container(ExecutionReporter())
+            ).execute_image_setup(
                 run_config,
                 update_approved=True,
             )

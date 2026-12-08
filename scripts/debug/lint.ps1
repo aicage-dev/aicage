@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-function Get-RepositoryFiles {
+function Get-RepositoryFile {
     Get-ChildItem -Path . -Recurse -Force -File |
         Where-Object {
             $_.FullName -notmatch '[\\/]\.git[\\/]' -and
@@ -8,7 +8,7 @@ function Get-RepositoryFiles {
         }
 }
 
-function Get-ShebangScripts {
+function Get-ShebangScript {
     param([string]$Shells)
 
     $pattern = "^#!.*[\\/\s](?:$Shells)(?:\s|`$)"

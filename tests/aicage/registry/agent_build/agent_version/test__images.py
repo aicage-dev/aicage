@@ -31,7 +31,9 @@ class AgentVersionImagesTests(TestCase):
                 "run_builder_version_check",
                 return_value=CompletedProcess([], 1, stdout="", stderr="failed"),
             ):
-                result = _images.VersionCheckImageOperation(utility_image_operation).run(
+                result = _images.VersionCheckImageOperation(
+                    utility_image_operation
+                ).run(
                     "image:tag",
                     Path(tmp_dir),
                 )
@@ -44,10 +46,10 @@ class AgentVersionImagesTests(TestCase):
         utility_image_operation = mock.Mock()
         utility_image_operation.ensure.side_effect = RuntimeError("offline")
         with tempfile.TemporaryDirectory() as tmp_dir:
-            with mock.patch.object(
-                _images, "run_builder_version_check"
-            ) as run_mock:
-                result = _images.VersionCheckImageOperation(utility_image_operation).run(
+            with mock.patch.object(_images, "run_builder_version_check") as run_mock:
+                result = _images.VersionCheckImageOperation(
+                    utility_image_operation
+                ).run(
                     "image:tag",
                     Path(tmp_dir),
                 )

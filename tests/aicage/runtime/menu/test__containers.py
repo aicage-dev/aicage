@@ -41,7 +41,9 @@ class ApplicationContainerTests(TestCase):
         application_container = ApplicationContainer()
         reporter = mock.Mock()
 
-        with application_container.console_reporter.override(providers.Object(reporter)):
+        with application_container.console_reporter.override(
+            providers.Object(reporter)
+        ):
             execution_container = application_container.execution_container(
                 reporter=application_container.console_reporter()
             )
