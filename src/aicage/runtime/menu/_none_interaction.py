@@ -73,7 +73,9 @@ class _NoneInteraction:
         run_config: RunConfig,
         update_approved: bool,
     ) -> None:
-        self._execution_container.image_setup_operation().ensure(run_config, update_approved)
+        self._execution_container.image_setup_operation().ensure(
+            run_config, update_approved
+        )
 
     def execute_utility_image_setup(
         self, image_ref: str, setup_action: UtilImageSetupAction
