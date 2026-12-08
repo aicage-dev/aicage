@@ -107,7 +107,7 @@ class EnsureUtilImageTests(TestCase):
 
 
 def _utility_image_operation() -> ensure_util_image._UtilityImageOperation:
-    pull_operation = PullOperation(mock.Mock())
+    pull_operation = PullOperation(mock.Mock(), mock.Mock())
     return ensure_util_image._UtilityImageOperation(
         SignatureVerificationOperation(pull_operation),
         pull_operation,

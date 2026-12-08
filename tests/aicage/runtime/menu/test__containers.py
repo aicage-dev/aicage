@@ -2,6 +2,7 @@ from unittest import TestCase, mock
 
 from dependency_injector import providers
 
+from aicage.docker.execution.client import create_pull_client
 from aicage.docker.pull import PullOperation
 from aicage.registry._signature import SignatureVerificationOperation
 from aicage.registry.agent_build.agent_version.checker import AgentVersionChecker
@@ -12,7 +13,9 @@ from aicage.runtime.menu._containers import ApplicationContainer, ExecutionConta
 class ExecutionContainerTests(TestCase):
     def test_operation_services_receive_the_execution_reporter(self) -> None:
         reporter = mock.Mock()
-        container = ExecutionContainer(reporter=reporter)
+        container = ExecutionContainer(
+            reporter=reporter, docker_client_creator=create_pull_client
+        )
 
         pull_operation = container.pull_operation()
         signature_operation = container.signature_verification_operation()
@@ -29,8 +32,12 @@ class ExecutionContainerTests(TestCase):
         first_reporter = mock.Mock()
         second_reporter = mock.Mock()
 
-        first_container = ExecutionContainer(reporter=first_reporter)
-        second_container = ExecutionContainer(reporter=second_reporter)
+        first_container = ExecutionContainer(
+            reporter=first_reporter, docker_client_creator=create_pull_client
+        )
+        second_container = ExecutionContainer(
+            reporter=second_reporter, docker_client_creator=create_pull_client
+        )
 
         self.assertIs(first_reporter, first_container.reporter())
         self.assertIs(second_reporter, second_container.reporter())
@@ -43,7 +50,7 @@ class ApplicationContainerTests(TestCase):
 
         with application_container.console_reporter.override(providers.Object(reporter)):
             execution_container = application_container.execution_container(
-                reporter=application_container.console_reporter()
+                reporter=application_container.console_reporter(),
             )
 
         self.assertIs(reporter, execution_container.reporter())

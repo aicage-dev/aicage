@@ -16,6 +16,7 @@ from aicage.constants import (
     IMAGE_UTIL_SOURCE_URL,
 )
 from aicage.docker.execution.cli import run_docker_command_capture
+from aicage.docker.execution.client import create_pull_client
 from aicage.docker.pull import PullOperation
 from aicage.docker.query import (
     cleanup_old_digest,
@@ -85,7 +86,9 @@ class SignatureVerificationOperation:
 
 
 def resolve_verified_digest(image_ref: str, reporter: OperationReporter) -> str:
-    return SignatureVerificationOperation(PullOperation(reporter)).resolve_verified_digest(image_ref)
+    return SignatureVerificationOperation(
+        PullOperation(reporter, create_pull_client)
+    ).resolve_verified_digest(image_ref)
 
 
 def _with_digest(image_ref: str, digest: str) -> str:

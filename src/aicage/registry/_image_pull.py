@@ -1,5 +1,6 @@
 from aicage._logging import get_logger
 from aicage.constants import IMAGE_REGISTRY, IMAGE_REPOSITORY
+from aicage.docker.execution.client import create_pull_client
 from aicage.docker.pull import PullOperation
 from aicage.docker.query import cleanup_old_digest, get_local_repo_digest_for_repo
 from aicage.registry._logs import pull_log_path
@@ -35,7 +36,7 @@ class ImagePullOperation:
 
 
 def pull_image(image_ref: str, update_approved: bool, reporter: OperationReporter) -> None:
-    pull_operation = PullOperation(reporter)
+    pull_operation = PullOperation(reporter, create_pull_client)
     ImagePullOperation(
         reporter,
         SignatureVerificationOperation(pull_operation),

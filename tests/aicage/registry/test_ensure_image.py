@@ -10,8 +10,14 @@ from aicage.registry._pull_decision import _PullDecisionAction
 from aicage.registry.agent_build.ensure import AgentBuildSetupAction
 from aicage.registry.ensure_image import (
     ImageSetupAction,
-    ImageSetupOperation,
 )
+from aicage.registry.ensure_image import (
+    ImageSetupOperation as _ImageSetupOperation,
+)
+
+
+def ImageSetupOperation(reporter: mock.Mock) -> _ImageSetupOperation:
+    return _ImageSetupOperation(reporter, mock.Mock(), mock.Mock())
 
 
 class EnsureImageTests(TestCase):
@@ -60,7 +66,7 @@ class EnsureImageTests(TestCase):
         pull_mock.assert_not_called()
         local_mock.assert_called_once()
         assert run_config is local_mock.call_args.args[0]
-        assert local_mock.call_args.args == (run_config, False, reporter)
+        assert local_mock.call_args.args[:3] == (run_config, False, reporter)
 
     @staticmethod
     def test_ensure_image_runs_extended_build() -> None:
@@ -74,7 +80,7 @@ class EnsureImageTests(TestCase):
 
         local_mock.assert_called_once()
         assert run_config is local_mock.call_args.args[0]
-        assert local_mock.call_args.args == (run_config, False, reporter)
+        assert local_mock.call_args.args[:3] == (run_config, False, reporter)
         extended_mock.assert_called_once_with(run_config, reporter)
 
     @staticmethod
@@ -123,7 +129,7 @@ class EnsureImageTests(TestCase):
             return_value=AgentBuildSetupAction.BUILD,
         ) as setup_plan_mock:
             assert ImageSetupOperation(reporter).setup_plan(run_config).action is ImageSetupAction.SETUP
-        setup_plan_mock.assert_called_once_with(run_config, reporter)
+        setup_plan_mock.assert_called_once_with(run_config, mock.ANY)
 
     @staticmethod
     def test_image_setup_plan_reports_confirmation_when_remote_pull_differs() -> None:
@@ -186,7 +192,7 @@ class EnsureImageTests(TestCase):
 
         assert plan.action is ImageSetupAction.SKIP
         assert plan.image_ref == f"{IMAGE_REGISTRY}/{IMAGE_BASE_REPOSITORY}:ubuntu"
-        setup_plan_mock.assert_called_once_with(run_config, reporter)
+        setup_plan_mock.assert_called_once_with(run_config, mock.ANY)
 
     @staticmethod
     def test_image_setup_plan_reports_confirmation_for_local_build_update() -> None:
@@ -201,7 +207,7 @@ class EnsureImageTests(TestCase):
 
         assert plan.action is ImageSetupAction.CONFIRM_UPDATE_AND_DO_SETUP
         assert plan.image_ref == f"{IMAGE_REGISTRY}/{IMAGE_BASE_REPOSITORY}:ubuntu"
-        setup_plan_mock.assert_called_once_with(run_config, reporter)
+        setup_plan_mock.assert_called_once_with(run_config, mock.ANY)
 
 
 def _run_config(

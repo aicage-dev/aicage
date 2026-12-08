@@ -1,17 +1,22 @@
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
+
+from docker.client import DockerClient
 
 from aicage._execution_cleanup import register_cleanup
 from aicage._logging import get_logger
-from aicage.docker.execution import client as _docker_client
 from aicage.docker.image.progress import PullProgress
 from aicage.reporting import OperationReporter
 
 
 class PullOperation:
-    def __init__(self, reporter: OperationReporter) -> None:
+    def __init__(
+        self, reporter: OperationReporter, docker_client_creator: Callable[[], DockerClient]
+    ) -> None:
         self._reporter = reporter
+        self._docker_client_creator = docker_client_creator
 
     def pull(self, image_ref: str, log_path: Path) -> None:
         logger = get_logger()
@@ -20,7 +25,7 @@ class PullOperation:
         self._reporter.on_phase_started("pull", f"Pulling image {image_ref}", log_path)
         logger.info("Pulling image %s (logs: %s)", image_ref, log_path)
 
-        client = _docker_client.get_docker_pull_client()
+        client = self._docker_client_creator()
         register_cleanup(client.close)
         with log_path.open("w", encoding="utf-8") as log_handle:
             for event in client.api.pull(image_ref, stream=True, decode=True):
@@ -35,10 +40,6 @@ class PullOperation:
         self._reporter.on_phase_finished("pull", f"Pull finished for {image_ref}")
 
         logger.info("Image pull succeeded for %s", image_ref)
-
-
-def run_pull(image_ref: str, log_path: Path, reporter: OperationReporter) -> None:
-    PullOperation(reporter).pull(image_ref, log_path)
 
 
 def _format_pull_event(event: object) -> str:

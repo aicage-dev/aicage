@@ -5,6 +5,7 @@ from aicage._logging import get_logger
 from aicage.config.agent.models import AgentMetadata
 from aicage.config.run_config import RunConfig
 from aicage.docker.build.agent import run
+from aicage.docker.pull import PullOperation
 from aicage.docker.query import (
     cleanup_old_digest,
     get_local_image_id,
@@ -16,7 +17,6 @@ from aicage.paths import CUSTOM_BASES_DIR
 from aicage.registry._build_flow import maybe_build
 from aicage.registry._errors import RegistryError
 from aicage.registry._time import now_iso
-from aicage.registry.operation_services import create_agent_version_checker
 from aicage.reporting import OperationReporter
 
 from ..base_build.ensure import build_needed as base_build_needed
@@ -29,6 +29,7 @@ from ._refresh import (
     refresh_base_image_plan,
 )
 from ._store import BuildRecord, BuildStore
+from .agent_version.checker import AgentVersionChecker
 from .refs import _base_repository, get_base_image_ref
 
 
@@ -42,6 +43,8 @@ def ensure(
     run_config: RunConfig,
     update_approved: bool,
     reporter: OperationReporter,
+    pull_operation: PullOperation,
+    agent_version_checker: AgentVersionChecker,
 ) -> None:
     agent_metadata = run_config.context.agents[run_config.agent]
     definition_dir = agent_metadata.local_definition_dir
@@ -65,6 +68,7 @@ def ensure(
                 base_repository=base_repo,
                 update_approved=update_approved,
                 reporter=reporter,
+                pull_operation=pull_operation,
             )
         except RegistryError:
             if not local_image_exists(image_ref):
@@ -81,7 +85,7 @@ def ensure(
         run_config,
         agent_metadata,
         definition_dir,
-        reporter,
+        agent_version_checker,
     )
     maybe_build(
         load_record=lambda: store.load(run_config.agent, run_config.selection.base),
@@ -108,7 +112,7 @@ def ensure(
 
 def setup_plan(
     run_config: RunConfig,
-    reporter: OperationReporter,
+    agent_version_checker: AgentVersionChecker,
 ) -> AgentBuildSetupAction:
     agent_metadata = run_config.context.agents[run_config.agent]
     definition_dir = agent_metadata.local_definition_dir
@@ -146,7 +150,7 @@ def setup_plan(
         run_config,
         agent_metadata,
         definition_dir,
-        reporter,
+        agent_version_checker,
     )
     action = (
         AgentBuildSetupAction.BUILD
@@ -165,10 +169,9 @@ def _get_agent_version(
     run_config: RunConfig,
     agent_metadata: AgentMetadata,
     definition_dir: Path,
-    reporter: OperationReporter,
+    agent_version_checker: AgentVersionChecker,
 ) -> str:
-    checker = create_agent_version_checker(reporter)
-    return checker.get_version(
+    return agent_version_checker.get_version(
         run_config.agent,
         agent_metadata,
         definition_dir,

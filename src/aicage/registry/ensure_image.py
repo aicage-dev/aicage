@@ -2,9 +2,11 @@ from dataclasses import dataclass
 from enum import Enum
 
 from aicage.config.run_config import RunConfig
+from aicage.docker.pull import PullOperation
 from aicage.paths import CUSTOM_BASES_DIR
 from aicage.registry._image_pull import pull_image
 from aicage.registry._pull_decision import _PullDecisionAction, pull_decision_plan
+from aicage.registry.agent_build.agent_version.checker import AgentVersionChecker
 from aicage.registry.agent_build.ensure import AgentBuildSetupAction
 from aicage.registry.agent_build.ensure import ensure as ensure_agent_image
 from aicage.registry.agent_build.ensure import setup_plan as agent_build_setup_plan
@@ -30,8 +32,15 @@ class ImageSetupPlan:
 
 
 class ImageSetupOperation:
-    def __init__(self, reporter: OperationReporter) -> None:
+    def __init__(
+        self,
+        reporter: OperationReporter,
+        pull_operation: PullOperation,
+        agent_version_checker: AgentVersionChecker,
+    ) -> None:
         self._reporter = reporter
+        self._pull_operation = pull_operation
+        self._agent_version_checker = agent_version_checker
 
     def ensure(self, run_config: RunConfig, update_approved: bool) -> None:
         agent_metadata = run_config.context.agents[run_config.agent]
@@ -40,7 +49,13 @@ class ImageSetupOperation:
         if not agent_metadata.build_local and not custom_base:
             pull_image(run_config.selection.agent_image_ref, update_approved, self._reporter)
         else:
-            ensure_agent_image(run_config, update_approved, self._reporter)
+            ensure_agent_image(
+                run_config,
+                update_approved,
+                self._reporter,
+                self._pull_operation,
+                self._agent_version_checker,
+            )
         if run_config.selection.extensions:
             ensure_extended_image(run_config, self._reporter)
 
@@ -60,7 +75,10 @@ class ImageSetupOperation:
                     action = ImageSetupAction.CONFIRM_UPDATE
         else:
             image_ref = get_base_image_ref(run_config)
-            agent_action = agent_build_setup_plan(run_config, self._reporter)
+            agent_action = agent_build_setup_plan(
+                run_config,
+                self._agent_version_checker,
+            )
             match agent_action:
                 case AgentBuildSetupAction.USE_LOCAL:
                     action = ImageSetupAction.SKIP

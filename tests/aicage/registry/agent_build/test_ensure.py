@@ -25,6 +25,10 @@ from aicage.registry.image_selection.models import ImageSelection
 from ..._run_config_fixtures import build_custom_run_config, build_run_config
 
 
+def _agent_version_checker(version: str = "1.2.3") -> mock.Mock:
+    return mock.Mock(get_version=mock.Mock(return_value=version))
+
+
 class EnsureLocalImageTests(TestCase):
     @staticmethod
     def test_ensure_runs_for_custom_agent() -> None:
@@ -45,13 +49,10 @@ class EnsureLocalImageTests(TestCase):
                     "aicage.registry.agent_build.ensure.should_rebuild",
                     return_value=False,
                 ),
-                mock.patch(
-                    "aicage.registry.agent_build.ensure.create_agent_version_checker"
-                ) as checker_cls,
             ):
-                checker_cls.return_value.get_version.return_value = "1.2.3"
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter
+                    run_config, update_approved=False, reporter=reporter,
+                    pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker()
                 )
             refresh_mock.assert_called_once()
 
@@ -63,16 +64,14 @@ class EnsureLocalImageTests(TestCase):
                 "aicage.registry.agent_build.ensure.refresh_base_image",
                 return_value="ghcr.io/aicage/aicage-image-base@sha256:base",
             ),
-            mock.patch(
-                "aicage.registry.agent_build.ensure.create_agent_version_checker"
-            ) as checker_cls,
         ):
-            checker_cls.return_value.get_version.side_effect = RegistryError(
-                "version failed"
-            )
             with self.assertRaises(RegistryError):
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter
+                    run_config, update_approved=False, reporter=reporter,
+                    pull_operation=mock.Mock(),
+                    agent_version_checker=mock.Mock(
+                        get_version=mock.Mock(side_effect=RegistryError("version failed"))
+                    ),
                 )
 
     @staticmethod
@@ -88,13 +87,10 @@ class EnsureLocalImageTests(TestCase):
                 "aicage.registry.agent_build.ensure.local_image_exists",
                 return_value=True,
             ),
-            mock.patch(
-                "aicage.registry.agent_build.ensure.create_agent_version_checker"
-            ) as checker_cls,
             mock.patch("aicage.registry.agent_build.ensure.run") as build_mock,
         ):
-            ensure_module.ensure(run_config, update_approved=False, reporter=reporter)
-        checker_cls.assert_not_called()
+            ensure_module.ensure(run_config, update_approved=False, reporter=reporter,
+                                 pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker())
         build_mock.assert_not_called()
 
     def test_ensure_raises_when_base_refresh_fails_and_agent_image_missing(
@@ -114,7 +110,8 @@ class EnsureLocalImageTests(TestCase):
         ):
             with self.assertRaises(RegistryError) as raised:
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter
+                    run_config, update_approved=False, reporter=reporter,
+                    pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker()
                 )
         self.assertIn("offline", str(raised.exception))
 
@@ -156,12 +153,9 @@ class EnsureLocalImageTests(TestCase):
                 "aicage.registry.agent_build.ensure.should_rebuild",
                 return_value=False,
             ),
-            mock.patch(
-                "aicage.registry.agent_build.ensure.create_agent_version_checker"
-            ) as checker_cls,
         ):
-            checker_cls.return_value.get_version.return_value = "1.2.3"
-            ensure_module.ensure(run_config, update_approved=False, reporter=reporter)
+            ensure_module.ensure(run_config, update_approved=False, reporter=reporter,
+                                 pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker())
         base_mock.assert_called_once()
         refresh_mock.assert_not_called()
 
@@ -201,15 +195,13 @@ class EnsureLocalImageTests(TestCase):
                 mock.patch(
                     "aicage.registry.agent_build.ensure.cleanup_old_digest"
                 ) as cleanup_mock,
-                mock.patch(
-                    "aicage.registry.agent_build.ensure.create_agent_version_checker"
-                ) as checker_cls,
             ):
-                checker_cls.return_value.get_version.return_value = "1.2.3"
                 ensure_module.ensure(
                     run_config,
                     update_approved=False,
                     reporter=reporter,
+                    pull_operation=mock.Mock(),
+                    agent_version_checker=_agent_version_checker(),
                 )
 
             build_mock.assert_called_once()
@@ -275,13 +267,10 @@ class EnsureLocalImageTests(TestCase):
                     return_value=False,
                 ),
                 mock.patch("aicage.registry.agent_build.ensure.run") as build_mock,
-                mock.patch(
-                    "aicage.registry.agent_build.ensure.create_agent_version_checker"
-                ) as checker_cls,
             ):
-                checker_cls.return_value.get_version.return_value = "1.2.3"
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter
+                    run_config, update_approved=False, reporter=reporter,
+                    pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker()
                 )
 
             build_mock.assert_not_called()
@@ -289,7 +278,6 @@ class EnsureLocalImageTests(TestCase):
     @staticmethod
     def test_setup_plan_reports_confirmation_when_base_refresh_requires_it() -> None:
         run_config = build_run_config()
-        reporter = mock.Mock()
 
         with mock.patch(
             "aicage.registry.agent_build.ensure.refresh_base_image_plan",
@@ -298,6 +286,6 @@ class EnsureLocalImageTests(TestCase):
                 action=_BaseRefreshAction.CONFIRM_PULL,
             ),
         ):
-            plan = ensure_module.setup_plan(run_config, reporter)
+            plan = ensure_module.setup_plan(run_config, mock.Mock())
 
         assert plan is AgentBuildSetupAction.CONFIRM_UPDATE
