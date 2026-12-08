@@ -241,7 +241,9 @@ class RuntimeConfigTests(TestCase):
         store.load_tree.return_value = ProjectConfig(path=str(project_path))
         interaction = mock.Mock()
 
-        def configure_run(draft: RunConfigDraft, _context: object, _agent: str) -> object:
+        def configure_run(
+            draft: RunConfigDraft, _context: object, _agent: str
+        ) -> object:
             if draft.scope == ConfigScope.PROJECT:
                 draft.pending_git_mounts.add("gitconfig")
                 return ConfigScopeChange(ConfigScope.GLOBAL)
