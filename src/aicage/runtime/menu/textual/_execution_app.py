@@ -10,6 +10,7 @@ from aicage._execution_cleanup import (
 from aicage.config.run_config import RunConfig
 from aicage.registry.ensure_image import ensure_image
 from aicage.reporting import OperationReporter
+from aicage.runtime.menu._execution_scope import _operation_runner_scope
 
 from ._textual_app import TextualApp
 from .services.execution_reporting import ExecutionReporter
@@ -49,7 +50,8 @@ class ExecutionApp(TextualApp[BaseException | None]):
         try:
             with current_execution_cleanup():
                 if self._operation is not None:
-                    self._operation(self._reporter)
+                    with _operation_runner_scope(self._reporter) as runner:
+                        runner.run(self._operation)
                 else:
                     if self._run_config is None:
                         raise RuntimeError("Image setup requires a run configuration.")
