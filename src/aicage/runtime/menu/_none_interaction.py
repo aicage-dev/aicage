@@ -15,6 +15,7 @@ from aicage.reporting import OperationReporter
 from aicage.runtime.docker_args.mount_preferences import (
     apply_no_menu_cli_mount_preferences,
 )
+from aicage.runtime.menu._execution_scope import _operation_runner_scope
 from aicage.runtime.menu._interaction_types import ConfigSelectionResult
 
 
@@ -78,7 +79,8 @@ class _NoneInteraction:
         )
 
     def execute_operation(self, operation: Callable[[OperationReporter], None]) -> None:
-        operation(self.reporter)
+        with _operation_runner_scope(self.reporter) as runner:
+            runner.run(operation)
 
 
 class _NonInteractiveSelectionInteraction:

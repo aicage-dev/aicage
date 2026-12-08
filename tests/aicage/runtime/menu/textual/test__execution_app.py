@@ -1,5 +1,7 @@
+from pathlib import Path
 from unittest import TestCase, mock
 
+from aicage.reporting import OperationReporter
 from aicage.runtime.menu.textual import _execution_app
 from aicage.runtime.menu.textual.services.execution_reporting import ExecutionReporter
 
@@ -105,3 +107,35 @@ class ExecutionAppTests(TestCase):
         )
         cleanup_mock.assert_called_once_with()
         self.assertIs(screen, reporter._screen)
+
+    def test_run_execution_dispatches_operation_reporting_from_the_execution_scope(
+        self,
+    ) -> None:
+        reporter = ExecutionReporter()
+        app = _execution_app.ExecutionApp(None, False, reporter, _report_started)
+        screen = mock.Mock()
+        screen.app = mock.Mock()
+
+        with (
+            mock.patch.object(app, "query_one", return_value=screen),
+            mock.patch.object(app, "call_from_thread"),
+            mock.patch(
+                "aicage.runtime.menu.textual._execution_app.current_execution_cleanup"
+            ),
+        ):
+            _call_work(app, "_run_execution")
+
+        screen.app.call_from_thread.assert_called_once_with(
+            screen.show_phase_started,
+            "scope",
+            "Execution scope is active",
+            Path("/test-tmp/execution-scope.log"),
+        )
+
+
+def _report_started(reporter: OperationReporter) -> None:
+    reporter.on_phase_started(
+        "scope",
+        "Execution scope is active",
+        Path("/test-tmp/execution-scope.log"),
+    )
