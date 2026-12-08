@@ -8,7 +8,6 @@ from aicage._execution_cleanup import (
     current_execution_cleanup,
 )
 from aicage.config.run_config import RunConfig
-from aicage.registry.ensure_image import ensure_image
 from aicage.registry.ensure_util_image import UtilImageSetupAction
 from aicage.runtime.menu._containers import ExecutionContainer
 
@@ -65,11 +64,7 @@ class ImageSetupApp(_ExecutionApp):
         self._update_approved = update_approved
 
     def _run_operation(self) -> None:
-        ensure_image(
-            self._run_config,
-            update_approved=self._update_approved,
-            reporter=self._reporter,
-        )
+        self._execution_container.image_setup_operation().ensure(self._run_config, self._update_approved)
 
 
 class UtilityImageSetupApp(_ExecutionApp):
