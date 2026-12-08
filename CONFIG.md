@@ -22,11 +22,11 @@ image_repository: string
 default_image_base: string
 ```
 
-| Key                            | Type   | Presence | Description                                        |
-|--------------------------------|--------|----------|----------------------------------------------------|
-| `image_registry`               | string | Always   | Registry host used for image pulls.                |
-| `image_repository`             | string | Always   | Image repository name (without tag).               |
-| `default_image_base`           | string | Always   | Default base when selecting an image for an agent. |
+| Key                  | Type   | Presence | Description                                        |
+|----------------------|--------|----------|----------------------------------------------------|
+| `image_registry`     | string | Always   | Registry host used for image pulls.                |
+| `image_repository`   | string | Always   | Image repository name (without tag).               |
+| `default_image_base` | string | Always   | Default base when selecting an image for an agent. |
 
 ## Project config schema
 
