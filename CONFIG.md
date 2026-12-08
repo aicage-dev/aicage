@@ -18,8 +18,6 @@ Project config is normally created and updated through the `aicage` menu UI rath
 
 ```yaml
 image_registry: string
-image_registry_api_url: string
-image_registry_api_token_url: string
 image_repository: string
 default_image_base: string
 ```
@@ -27,8 +25,6 @@ default_image_base: string
 | Key                            | Type   | Presence | Description                                        |
 |--------------------------------|--------|----------|----------------------------------------------------|
 | `image_registry`               | string | Always   | Registry host used for image pulls.                |
-| `image_registry_api_url`       | string | Always   | Registry API base URL for discovery/auth.          |
-| `image_registry_api_token_url` | string | Always   | Token endpoint used to request registry access.    |
 | `image_repository`             | string | Always   | Image repository name (without tag).               |
 | `default_image_base`           | string | Always   | Default base when selecting an image for an agent. |
 
