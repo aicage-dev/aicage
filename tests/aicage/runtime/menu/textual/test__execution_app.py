@@ -62,16 +62,18 @@ class ImageSetupAppTests(TestCase):
     def test_run_execution_exits_with_error(self) -> None:
         run_config = mock.Mock()
         reporter = ExecutionReporter()
-        app = _execution_app.ImageSetupApp(run_config, True, _execution_container(reporter))
+        image_setup_operation = mock.Mock()
+        image_setup_operation.ensure.side_effect = RuntimeError("boom")
+        execution_container = _execution_container(reporter)
+        execution_container.image_setup_operation.override(
+            providers.Object(image_setup_operation)
+        )
+        app = _execution_app.ImageSetupApp(run_config, True, execution_container)
         screen = mock.Mock()
 
         with (
             mock.patch.object(app, "query_one", return_value=screen),
             mock.patch.object(app, "call_from_thread") as call_from_thread_mock,
-            mock.patch(
-                "aicage.runtime.menu.textual._execution_app.ensure_image",
-                side_effect=RuntimeError("boom"),
-            ),
             mock.patch(
                 "aicage.runtime.menu.textual._execution_app.current_execution_cleanup"
             ) as cleanup_mock,
@@ -86,15 +88,17 @@ class ImageSetupAppTests(TestCase):
     def test_run_execution_exits_with_none_on_success(self) -> None:
         run_config = mock.Mock()
         reporter = ExecutionReporter()
-        app = _execution_app.ImageSetupApp(run_config, False, _execution_container(reporter))
+        image_setup_operation = mock.Mock()
+        execution_container = _execution_container(reporter)
+        execution_container.image_setup_operation.override(
+            providers.Object(image_setup_operation)
+        )
+        app = _execution_app.ImageSetupApp(run_config, False, execution_container)
         screen = mock.Mock()
 
         with (
             mock.patch.object(app, "query_one", return_value=screen),
             mock.patch.object(app, "call_from_thread") as call_from_thread_mock,
-            mock.patch(
-                "aicage.runtime.menu.textual._execution_app.ensure_image"
-            ) as ensure_image_mock,
             mock.patch(
                 "aicage.runtime.menu.textual._execution_app.current_execution_cleanup"
             ) as cleanup_mock,
@@ -102,11 +106,7 @@ class ImageSetupAppTests(TestCase):
             _call_work(app, "_run_execution")
 
         call_from_thread_mock.assert_called_once_with(app.exit, None)
-        ensure_image_mock.assert_called_once_with(
-            run_config,
-            update_approved=False,
-            reporter=reporter,
-        )
+        image_setup_operation.ensure.assert_called_once_with(run_config, False)
         cleanup_mock.assert_called_once_with()
         self.assertIs(screen, reporter._screen)
 
