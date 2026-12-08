@@ -46,7 +46,7 @@ class ExecuteImageSetupTests(TestCase):
         run_config = mock.Mock()
 
         with mock.patch(
-            "aicage.runtime.menu.textual.interaction.ExecutionApp.run",
+            "aicage.runtime.menu.textual.interaction.ImageSetupApp.run",
             return_value=None,
         ) as run_mock:
             resolved.execute_image_setup(run_config, update_approved=True)
@@ -61,15 +61,14 @@ class ExecuteUtilityImageSetupTests(TestCase):
         resolved = interaction.TextualInteraction(_build_application_container(reporter))
 
         with mock.patch(
-            "aicage.runtime.menu.textual.interaction.ExecutionApp"
+            "aicage.runtime.menu.textual.interaction.UtilityImageSetupApp"
         ) as app_cls:
             resolved.execute_utility_image_setup("image:tag", mock.Mock())
 
         app_cls.assert_called_once_with(
-            None,
-            False,
+            "image:tag",
             mock.ANY,
-            utility_image_setup=("image:tag", mock.ANY),
+            mock.ANY,
         )
         app_cls.return_value.run.assert_called_once_with(inline=True)
 
@@ -231,7 +230,7 @@ class EditDraftWithTextualAppTests(TestCase):
 
         with (
             mock.patch(
-                "aicage.runtime.menu.textual.interaction.ExecutionApp.run",
+                "aicage.runtime.menu.textual.interaction.ImageSetupApp.run",
                 return_value=RuntimeError("boom"),
             ),
             self.assertRaises(RuntimeError),

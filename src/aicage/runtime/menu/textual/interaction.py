@@ -12,7 +12,7 @@ from aicage.runtime.menu._interaction_types import ConfigSelectionResult
 from aicage.runtime.menu.scope_change import ConfigScopeChange
 
 from ._config_app import ConfigApp
-from ._execution_app import ExecutionApp
+from ._execution_app import ImageSetupApp, UtilityImageSetupApp
 from ._image_update_app import ImageUpdateApp
 from .services.execution_reporting import ExecutionReporter
 
@@ -55,7 +55,7 @@ class TextualInteraction:
         return result
 
     def execute_image_setup(self, run_config: RunConfig, update_approved: bool) -> None:
-        result = ExecutionApp(
+        result = ImageSetupApp(
             run_config,
             update_approved,
             self._create_execution_container(),
@@ -66,11 +66,10 @@ class TextualInteraction:
     def execute_utility_image_setup(
         self, image_ref: str, setup_action: UtilImageSetupAction
     ) -> None:
-        result = ExecutionApp(
-            None,
-            False,
+        result = UtilityImageSetupApp(
+            image_ref,
+            setup_action,
             self._create_execution_container(),
-            utility_image_setup=(image_ref, setup_action),
         ).run(inline=True)
         if isinstance(result, BaseException):
             raise result
