@@ -22,7 +22,9 @@ class TextualInteraction:
         self._application_container = application_container
         self._reporter = cast(
             ExecutionReporter,
-            application_container.execution_container(reporter=application_container.textual_reporter()).reporter(),
+            application_container.execution_container(
+                reporter=application_container.textual_reporter()
+            ).reporter(),
         )
 
     def configure_run(
@@ -49,7 +51,11 @@ class TextualInteraction:
         return result
 
     def image_setup_plan(self, run_config: RunConfig) -> ImageSetupPlan:
-        return self._create_execution_container().image_setup_operation().setup_plan(run_config)
+        return (
+            self._create_execution_container()
+            .image_setup_operation()
+            .setup_plan(run_config)
+        )
 
     def execute_image_setup(self, run_config: RunConfig, update_approved: bool) -> None:
         result = ImageSetupApp(
@@ -60,7 +66,9 @@ class TextualInteraction:
         if isinstance(result, BaseException):
             raise result
 
-    def execute_utility_image_setup(self, image_ref: str, setup_action: UtilImageSetupAction) -> None:
+    def execute_utility_image_setup(
+        self, image_ref: str, setup_action: UtilImageSetupAction
+    ) -> None:
         result = UtilityImageSetupApp(
             image_ref,
             setup_action,
@@ -70,7 +78,9 @@ class TextualInteraction:
             raise result
 
     def _create_execution_container(self) -> ExecutionContainer:
-        return self._application_container.execution_container(reporter=self._application_container.textual_reporter())
+        return self._application_container.execution_container(
+            reporter=self._application_container.textual_reporter()
+        )
 
 
 def _edit_draft_with_textual_app(

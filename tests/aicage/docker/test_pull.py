@@ -13,9 +13,7 @@ class DockerPullTests(TestCase):
         client.api.pull.return_value = [{"status": "downloaded"}, b"done\n"]
         with tempfile.TemporaryDirectory() as tmp_dir:
             log_path = Path(tmp_dir) / "pull.log"
-            with (
-                mock.patch("aicage.docker.pull.register_cleanup") as register_mock,
-            ):
+            with (mock.patch("aicage.docker.pull.register_cleanup") as register_mock,):
                 PullOperation(
                     reporting.ConsoleOperationReporter(),
                     mock.Mock(return_value=client),
@@ -151,8 +149,8 @@ class DockerPullTests(TestCase):
                 mock.Mock(),
                 mock.Mock(return_value=client),
             ).pull(
-                    "ghcr.io/aicage/aicage:latest",
-                    log_path,
+                "ghcr.io/aicage/aicage:latest",
+                log_path,
             )
 
             payload = log_path.read_text(encoding="utf-8")

@@ -11,9 +11,7 @@ from aicage.registry.agent_build.ensure import AgentBuildSetupAction
 from aicage.registry.ensure_image import (
     ImageSetupAction,
 )
-from aicage.registry.ensure_image import (
-    ImageSetupOperation as _ImageSetupOperation,
-)
+from aicage.registry.ensure_image import ImageSetupOperation as _ImageSetupOperation
 
 
 def ImageSetupOperation(reporter: mock.Mock) -> _ImageSetupOperation:
@@ -39,12 +37,18 @@ class EnsureImageTests(TestCase):
         with (
             mock.patch("aicage.registry.ensure_image.pull_image") as pull_mock,
             mock.patch("aicage.registry.ensure_image.ensure_agent_image") as local_mock,
-            mock.patch("aicage.registry.ensure_image.ensure_extended_image") as extended_mock,
+            mock.patch(
+                "aicage.registry.ensure_image.ensure_extended_image"
+            ) as extended_mock,
         ):
             ImageSetupOperation(reporter).ensure(run_config, update_approved=False)
 
         pull_mock.assert_called_once()
-        assert pull_mock.call_args.args == (run_config.selection.agent_image_ref, False, reporter)
+        assert pull_mock.call_args.args == (
+            run_config.selection.agent_image_ref,
+            False,
+            reporter,
+        )
         local_mock.assert_not_called()
         extended_mock.assert_not_called()
 
@@ -74,7 +78,9 @@ class EnsureImageTests(TestCase):
         reporter = mock.Mock()
         with (
             mock.patch("aicage.registry.ensure_image.ensure_agent_image") as local_mock,
-            mock.patch("aicage.registry.ensure_image.ensure_extended_image") as extended_mock,
+            mock.patch(
+                "aicage.registry.ensure_image.ensure_extended_image"
+            ) as extended_mock,
         ):
             ImageSetupOperation(reporter).ensure(run_config, update_approved=False)
 
@@ -92,7 +98,10 @@ class EnsureImageTests(TestCase):
             "aicage.registry.ensure_image.pull_decision_plan",
             return_value=mock.Mock(action=_PullDecisionAction.PULL),
         ):
-            assert ImageSetupOperation(reporter).setup_plan(run_config).action is ImageSetupAction.SETUP
+            assert (
+                ImageSetupOperation(reporter).setup_plan(run_config).action
+                is ImageSetupAction.SETUP
+            )
 
     @staticmethod
     def test_image_setup_plan_false_when_pull_not_needed_and_no_extensions() -> None:
@@ -103,7 +112,10 @@ class EnsureImageTests(TestCase):
             "aicage.registry.ensure_image.pull_decision_plan",
             return_value=mock.Mock(action=_PullDecisionAction.SKIP),
         ):
-            assert ImageSetupOperation(reporter).setup_plan(run_config).action is ImageSetupAction.SKIP
+            assert (
+                ImageSetupOperation(reporter).setup_plan(run_config).action
+                is ImageSetupAction.SKIP
+            )
 
     @staticmethod
     def test_image_setup_plan_true_when_extensions_need_build() -> None:
@@ -115,9 +127,14 @@ class EnsureImageTests(TestCase):
                 "aicage.registry.ensure_image.pull_decision_plan",
                 return_value=mock.Mock(action=_PullDecisionAction.SKIP),
             ),
-            mock.patch("aicage.registry.ensure_image.extension_build_needed", return_value=True),
+            mock.patch(
+                "aicage.registry.ensure_image.extension_build_needed", return_value=True
+            ),
         ):
-            assert ImageSetupOperation(reporter).setup_plan(run_config).action is ImageSetupAction.SETUP
+            assert (
+                ImageSetupOperation(reporter).setup_plan(run_config).action
+                is ImageSetupAction.SETUP
+            )
 
     @staticmethod
     def test_image_setup_plan_true_for_local_build_without_running_preflight() -> None:
@@ -128,7 +145,10 @@ class EnsureImageTests(TestCase):
             "aicage.registry.ensure_image.agent_build_setup_plan",
             return_value=AgentBuildSetupAction.BUILD,
         ) as setup_plan_mock:
-            assert ImageSetupOperation(reporter).setup_plan(run_config).action is ImageSetupAction.SETUP
+            assert (
+                ImageSetupOperation(reporter).setup_plan(run_config).action
+                is ImageSetupAction.SETUP
+            )
         setup_plan_mock.assert_called_once_with(run_config, mock.ANY)
 
     @staticmethod
@@ -146,7 +166,9 @@ class EnsureImageTests(TestCase):
         assert plan.image_ref == run_config.selection.agent_image_ref
 
     @staticmethod
-    def test_image_setup_plan_confirms_remote_update_before_building_extensions() -> None:
+    def test_image_setup_plan_confirms_remote_update_before_building_extensions() -> (
+        None
+    ):
         run_config = _run_config(build_local=False, extensions=["extra"])
         reporter = mock.Mock()
 
@@ -155,7 +177,9 @@ class EnsureImageTests(TestCase):
                 "aicage.registry.ensure_image.pull_decision_plan",
                 return_value=mock.Mock(action=_PullDecisionAction.CONFIRM_PULL),
             ),
-            mock.patch("aicage.registry.ensure_image.extension_build_needed", return_value=True),
+            mock.patch(
+                "aicage.registry.ensure_image.extension_build_needed", return_value=True
+            ),
         ):
             plan = ImageSetupOperation(reporter).setup_plan(run_config)
 
@@ -163,7 +187,9 @@ class EnsureImageTests(TestCase):
         assert plan.image_ref == run_config.selection.agent_image_ref
 
     @staticmethod
-    def test_image_setup_plan_confirms_local_base_update_before_building_extensions() -> None:
+    def test_image_setup_plan_confirms_local_base_update_before_building_extensions() -> (
+        None
+    ):
         run_config = _run_config(build_local=True, extensions=["extra"])
         reporter = mock.Mock()
 
@@ -172,7 +198,9 @@ class EnsureImageTests(TestCase):
                 "aicage.registry.ensure_image.agent_build_setup_plan",
                 return_value=AgentBuildSetupAction.CONFIRM_UPDATE,
             ),
-            mock.patch("aicage.registry.ensure_image.extension_build_needed", return_value=True),
+            mock.patch(
+                "aicage.registry.ensure_image.extension_build_needed", return_value=True
+            ),
         ):
             plan = ImageSetupOperation(reporter).setup_plan(run_config)
 

@@ -51,8 +51,11 @@ class EnsureLocalImageTests(TestCase):
                 ),
             ):
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter,
-                    pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker()
+                    run_config,
+                    update_approved=False,
+                    reporter=reporter,
+                    pull_operation=mock.Mock(),
+                    agent_version_checker=_agent_version_checker(),
                 )
             refresh_mock.assert_called_once()
 
@@ -67,10 +70,14 @@ class EnsureLocalImageTests(TestCase):
         ):
             with self.assertRaises(RegistryError):
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter,
+                    run_config,
+                    update_approved=False,
+                    reporter=reporter,
                     pull_operation=mock.Mock(),
                     agent_version_checker=mock.Mock(
-                        get_version=mock.Mock(side_effect=RegistryError("version failed"))
+                        get_version=mock.Mock(
+                            side_effect=RegistryError("version failed")
+                        )
                     ),
                 )
 
@@ -89,8 +96,13 @@ class EnsureLocalImageTests(TestCase):
             ),
             mock.patch("aicage.registry.agent_build.ensure.run") as build_mock,
         ):
-            ensure_module.ensure(run_config, update_approved=False, reporter=reporter,
-                                 pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker())
+            ensure_module.ensure(
+                run_config,
+                update_approved=False,
+                reporter=reporter,
+                pull_operation=mock.Mock(),
+                agent_version_checker=_agent_version_checker(),
+            )
         build_mock.assert_not_called()
 
     def test_ensure_raises_when_base_refresh_fails_and_agent_image_missing(
@@ -110,8 +122,11 @@ class EnsureLocalImageTests(TestCase):
         ):
             with self.assertRaises(RegistryError) as raised:
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter,
-                    pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker()
+                    run_config,
+                    update_approved=False,
+                    reporter=reporter,
+                    pull_operation=mock.Mock(),
+                    agent_version_checker=_agent_version_checker(),
                 )
         self.assertIn("offline", str(raised.exception))
 
@@ -154,8 +169,13 @@ class EnsureLocalImageTests(TestCase):
                 return_value=False,
             ),
         ):
-            ensure_module.ensure(run_config, update_approved=False, reporter=reporter,
-                                 pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker())
+            ensure_module.ensure(
+                run_config,
+                update_approved=False,
+                reporter=reporter,
+                pull_operation=mock.Mock(),
+                agent_version_checker=_agent_version_checker(),
+            )
         base_mock.assert_called_once()
         refresh_mock.assert_not_called()
 
@@ -269,8 +289,11 @@ class EnsureLocalImageTests(TestCase):
                 mock.patch("aicage.registry.agent_build.ensure.run") as build_mock,
             ):
                 ensure_module.ensure(
-                    run_config, update_approved=False, reporter=reporter,
-                    pull_operation=mock.Mock(), agent_version_checker=_agent_version_checker()
+                    run_config,
+                    update_approved=False,
+                    reporter=reporter,
+                    pull_operation=mock.Mock(),
+                    agent_version_checker=_agent_version_checker(),
                 )
 
             build_mock.assert_not_called()

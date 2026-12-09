@@ -65,13 +65,22 @@ class SignatureVerificationOperation:
         output = _format_cosign_output(result)
         if result.returncode == 0:
             if output:
-                logger.info("Image signature verification output for %s:\n%s", digest_ref, output)
+                logger.info(
+                    "Image signature verification output for %s:\n%s",
+                    digest_ref,
+                    output,
+                )
             _verify_manifest_annotations(digest_ref, expected_image_ref=image_ref)
             logger.info("Image signature verification succeeded for %s", digest_ref)
             return digest_ref
         if output:
-            logger.error("Image signature verification output for %s:\n%s", digest_ref, output)
-        raise RegistryError("Image signature verification failed for " f"{digest_ref}.\nCosign output:\n{output}")
+            logger.error(
+                "Image signature verification output for %s:\n%s", digest_ref, output
+            )
+        raise RegistryError(
+            "Image signature verification failed for "
+            f"{digest_ref}.\nCosign output:\n{output}"
+        )
 
     def _ensure_cosign_image(self) -> None:
         logger = get_logger()
@@ -80,7 +89,9 @@ class SignatureVerificationOperation:
         if local_image_exists(COSIGN_IMAGE_REF):
             logger.info("Cosign image already present: %s", COSIGN_IMAGE_REF)
             return
-        logger.info("Pulling cosign image %s for signature verification", COSIGN_IMAGE_REF)
+        logger.info(
+            "Pulling cosign image %s for signature verification", COSIGN_IMAGE_REF
+        )
         self._pull_operation.pull(COSIGN_IMAGE_REF, pull_log_path(COSIGN_IMAGE_REF))
         cleanup_old_digest(repository, local_digest, COSIGN_IMAGE_REF)
 

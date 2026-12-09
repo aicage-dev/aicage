@@ -28,14 +28,20 @@ class ImagePullOperation:
             return
         local_digest = get_local_repo_digest_for_repo(image_ref, repository)
         log_path = pull_log_path(image_ref)
-        self._reporter.on_phase_started("pull", f"Preparing image {image_ref}", log_path)
-        self._reporter.on_phase_progress("pull", "Resolving digest and verifying image signature", None, None)
+        self._reporter.on_phase_started(
+            "pull", f"Preparing image {image_ref}", log_path
+        )
+        self._reporter.on_phase_progress(
+            "pull", "Resolving digest and verifying image signature", None, None
+        )
         self._signature_verification.resolve_verified_digest(image_ref)
         self._pull_operation.pull(image_ref, log_path)
         cleanup_old_digest(repository, local_digest, image_ref)
 
 
-def pull_image(image_ref: str, update_approved: bool, reporter: OperationReporter) -> None:
+def pull_image(
+    image_ref: str, update_approved: bool, reporter: OperationReporter
+) -> None:
     pull_operation = PullOperation(reporter, create_pull_client)
     ImagePullOperation(
         reporter,

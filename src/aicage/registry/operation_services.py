@@ -19,7 +19,9 @@ def create_signature_verification_operation(
     reporter: OperationReporter,
     docker_client_creator: Callable[[], DockerClient],
 ) -> SignatureVerificationOperation:
-    return SignatureVerificationOperation(PullOperation(reporter, docker_client_creator))
+    return SignatureVerificationOperation(
+        PullOperation(reporter, docker_client_creator)
+    )
 
 
 def create_utility_image_operation(

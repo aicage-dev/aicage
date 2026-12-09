@@ -13,7 +13,9 @@ from aicage.reporting import OperationReporter
 
 class PullOperation:
     def __init__(
-        self, reporter: OperationReporter, docker_client_creator: Callable[[], DockerClient]
+        self,
+        reporter: OperationReporter,
+        docker_client_creator: Callable[[], DockerClient],
     ) -> None:
         self._reporter = reporter
         self._docker_client_creator = docker_client_creator
