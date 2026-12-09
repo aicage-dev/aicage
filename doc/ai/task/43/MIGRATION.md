@@ -121,6 +121,13 @@ execution.
 
 Do not convert every Docker helper automatically.
 
+#### Block 4b
+
+The current agent-build base-refresh path passes its execution-scoped `PullOperation` through image setup and agent
+build orchestration because the late base-image refresh decision can require a pull. When that path gains an
+execution-scoped agent-build operation, make `PullOperation` an internal collaborator of that operation rather than
+continuing to thread it through orchestration functions.
+
 ### Block 5: other repeated runtime plumbing
 
 Apply the established pattern only where it removes genuine coupling: configuration persistence, registry/network
