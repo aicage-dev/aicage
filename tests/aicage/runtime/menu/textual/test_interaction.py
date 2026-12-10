@@ -1,6 +1,8 @@
 from pathlib import Path
 from unittest import TestCase, mock
 
+from dependency_injector import providers
+
 from aicage.cli_types import ParsedArgs
 from aicage.config.project_config import AgentConfig
 from aicage.registry.image_selection.models import ImageSelection
@@ -50,7 +52,7 @@ class ExecuteImageSetupTests(TestCase):
         run_config = mock.Mock()
 
         with mock.patch(
-            "aicage.runtime.menu.textual.interaction.ExecutionApp.run",
+            "aicage.runtime.menu.textual.interaction.ImageSetupApp.run",
             return_value=None,
         ) as run_mock:
             resolved.execute_image_setup(run_config, update_approved=True)
@@ -66,21 +68,29 @@ class ExecuteUtilityImageSetupTests(TestCase):
             _build_application_container(reporter)
         )
 
-        with mock.patch(
-            "aicage.runtime.menu.textual.interaction.ExecutionApp"
-        ) as app_cls:
+        with mock.patch("aicage.runtime.menu.textual.interaction.UtilityImageSetupApp") as app_cls:
             resolved.execute_utility_image_setup("image:tag", mock.Mock())
 
         app_cls.assert_called_once_with(
-            None,
-            False,
+            "image:tag",
             mock.ANY,
-            utility_image_setup=("image:tag", mock.ANY),
+            mock.ANY,
         )
         app_cls.return_value.run.assert_called_once_with(inline=True)
 
 
 class TextualInteractionTests(TestCase):
+    def test_image_setup_plan(self) -> None:
+        image_setup_operation = mock.Mock()
+        container = ApplicationContainer()
+        container.execution_container.override(
+            providers.Factory(lambda **_: mock.Mock(image_setup_operation=lambda: image_setup_operation))
+        )
+
+        interaction.TextualInteraction(container).image_setup_plan(mock.Mock())
+
+        image_setup_operation.setup_plan.assert_called_once()
+
     def test_create_execution_container_uses_a_distinct_reporter_for_each_execution(
         self,
     ) -> None:
@@ -90,15 +100,6 @@ class TextualInteractionTests(TestCase):
         second_container = resolved._create_execution_container()
 
         self.assertIsNot(first_container.reporter(), second_container.reporter())
-
-    def test_reporter(self) -> None:
-        reporter = ExecutionReporter()
-
-        resolved = interaction.TextualInteraction(
-            _build_application_container(reporter)
-        )
-
-        self.assertIs(reporter, resolved.reporter)
 
     def test_confirm_image_update(self) -> None:
         with mock.patch(
@@ -192,17 +193,13 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(RuntimeError),
         ):
-            interaction._edit_draft_with_textual_app(
-                draft, _build_context(), ExecutionReporter()
-            )
+            interaction._edit_draft_with_textual_app(draft, _build_context(), ExecutionReporter())
 
     def test__edit_draft_with_textual_app_raises_keyboard_interrupt_on_cancel(
         self,
     ) -> None:
         draft = _build_draft(
-            agent_cfg=AgentConfig(
-                base="ubuntu", docker_args="--existing", shares=["/repo/existing"]
-            ),
+            agent_cfg=AgentConfig(base="ubuntu", docker_args="--existing", shares=["/repo/existing"]),
             parsed=ParsedArgs(False, "--new", "codex", [], True, ["logs"]),
             project_path=Path.cwd(),
         )
@@ -216,9 +213,7 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(KeyboardInterrupt),
         ):
-            interaction._edit_draft_with_textual_app(
-                draft, _build_context(), ExecutionReporter()
-            )
+            interaction._edit_draft_with_textual_app(draft, _build_context(), ExecutionReporter())
 
     def test_confirm_image_update_raises_keyboard_interrupt_for_none(
         self,
@@ -239,7 +234,7 @@ class EditDraftWithTextualAppTests(TestCase):
 
         with (
             mock.patch(
-                "aicage.runtime.menu.textual.interaction.ExecutionApp.run",
+                "aicage.runtime.menu.textual.interaction.ImageSetupApp.run",
                 return_value=RuntimeError("boom"),
             ),
             self.assertRaises(RuntimeError),
