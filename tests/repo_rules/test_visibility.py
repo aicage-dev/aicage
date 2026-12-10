@@ -353,7 +353,9 @@ def _method_used_outside_class(
                 for node in nodes
             ):
                 continue
-        if any(isinstance(node, ast.Attribute) and node.attr == method for node in nodes):
+        if any(
+            isinstance(node, ast.Attribute) and node.attr == method for node in nodes
+        ):
             return True
     return False
 
