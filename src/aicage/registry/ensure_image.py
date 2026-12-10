@@ -36,9 +36,13 @@ class ImageSetupOperation:
     def ensure(self, run_config: RunConfig, update_approved: bool) -> None:
         agent_metadata = run_config.context.agents[run_config.agent]
         base_metadata = run_config.context.bases[run_config.selection.base]
-        custom_base = base_metadata.local_definition_dir.is_relative_to(CUSTOM_BASES_DIR)
+        custom_base = base_metadata.local_definition_dir.is_relative_to(
+            CUSTOM_BASES_DIR
+        )
         if not agent_metadata.build_local and not custom_base:
-            pull_image(run_config.selection.agent_image_ref, update_approved, self._reporter)
+            pull_image(
+                run_config.selection.agent_image_ref, update_approved, self._reporter
+            )
         else:
             ensure_agent_image(run_config, update_approved, self._reporter)
         if run_config.selection.extensions:
@@ -47,7 +51,9 @@ class ImageSetupOperation:
     def setup_plan(self, run_config: RunConfig) -> ImageSetupPlan:
         agent_metadata = run_config.context.agents[run_config.agent]
         base_metadata = run_config.context.bases[run_config.selection.base]
-        custom_base = base_metadata.local_definition_dir.is_relative_to(CUSTOM_BASES_DIR)
+        custom_base = base_metadata.local_definition_dir.is_relative_to(
+            CUSTOM_BASES_DIR
+        )
         image_ref = run_config.selection.agent_image_ref
         if not agent_metadata.build_local and not custom_base:
             pull_plan = pull_decision_plan(image_ref)
@@ -69,7 +75,10 @@ class ImageSetupOperation:
                 case AgentBuildSetupAction.CONFIRM_UPDATE:
                     action = ImageSetupAction.CONFIRM_UPDATE_AND_DO_SETUP
         if run_config.selection.extensions and extension_build_needed(run_config):
-            if action in (ImageSetupAction.CONFIRM_UPDATE, ImageSetupAction.CONFIRM_UPDATE_AND_DO_SETUP):
+            if action in (
+                ImageSetupAction.CONFIRM_UPDATE,
+                ImageSetupAction.CONFIRM_UPDATE_AND_DO_SETUP,
+            ):
                 action = ImageSetupAction.CONFIRM_UPDATE_AND_DO_SETUP
             else:
                 action = ImageSetupAction.SETUP

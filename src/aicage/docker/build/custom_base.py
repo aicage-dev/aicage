@@ -22,7 +22,9 @@ class _CustomBaseBuildOperation:
         logger = get_logger()
         dockerfile_path = build_root / "Dockerfile"
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        self._reporter.on_phase_started("build", f"Building custom base image {image_ref}", log_path)
+        self._reporter.on_phase_started(
+            "build", f"Building custom base image {image_ref}", log_path
+        )
         logger.info("Building custom base image %s (logs: %s)", image_ref, log_path)
 
         command = [
@@ -39,15 +41,21 @@ class _CustomBaseBuildOperation:
         ]
         command.extend(proxy_build_args_from_host())
         with log_path.open("w", encoding="utf-8") as log_handle:
-            returncode = _common.run_build_command(
-                command, log_handle, self._reporter
-            )
+            returncode = _common.run_build_command(command, log_handle, self._reporter)
         if returncode != 0:
-            logger.error("Custom base image build failed for %s (logs: %s)", image_ref, log_path)
-            self._reporter.on_phase_failed("build", f"Custom base image build failed for {image_ref}", log_path)
-            raise DockerError(f"Custom base image build failed for {image_ref}. See log at: {log_path}")
+            logger.error(
+                "Custom base image build failed for %s (logs: %s)", image_ref, log_path
+            )
+            self._reporter.on_phase_failed(
+                "build", f"Custom base image build failed for {image_ref}", log_path
+            )
+            raise DockerError(
+                f"Custom base image build failed for {image_ref}. See log at: {log_path}"
+            )
 
-        self._reporter.on_phase_finished("build", f"Custom base image build finished for {image_ref}")
+        self._reporter.on_phase_finished(
+            "build", f"Custom base image build finished for {image_ref}"
+        )
         logger.info("Custom base image build succeeded for %s", image_ref)
 
 

@@ -231,7 +231,9 @@ class ExecuteImageSetupTests(TestCase):
         execution_container = _build_execution_container(mock.Mock())
         execution_container.image_setup_operation.override(providers.Object(operation))
 
-        _none_interaction._NoneInteraction(execution_container).image_setup_plan(mock.Mock())
+        _none_interaction._NoneInteraction(execution_container).image_setup_plan(
+            mock.Mock()
+        )
 
         operation.setup_plan.assert_called_once()
 

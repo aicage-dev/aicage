@@ -64,7 +64,9 @@ class ImageSetupApp(_ExecutionApp):
         self._update_approved = update_approved
 
     def _run_operation(self) -> None:
-        self._execution_container.image_setup_operation().ensure(self._run_config, self._update_approved)
+        self._execution_container.image_setup_operation().ensure(
+            self._run_config, self._update_approved
+        )
 
 
 class UtilityImageSetupApp(_ExecutionApp):

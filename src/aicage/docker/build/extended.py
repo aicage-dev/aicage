@@ -25,16 +25,32 @@ class _ExtensionBuildOperation:
     ) -> None:
         logger = get_logger()
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        self._reporter.on_phase_started("build", f"Building extended image {run_config.selection.image_ref}", log_path)
-        logger.info("Building extended image %s (logs: %s)", run_config.selection.image_ref, log_path)
-        shell_extensions = [extension for extension in extensions if extension.dockerfile_path is None]
-        dockerfile_extensions = [extension for extension in extensions if extension.dockerfile_path is not None]
+        self._reporter.on_phase_started(
+            "build",
+            f"Building extended image {run_config.selection.image_ref}",
+            log_path,
+        )
+        logger.info(
+            "Building extended image %s (logs: %s)",
+            run_config.selection.image_ref,
+            log_path,
+        )
+        shell_extensions = [
+            extension for extension in extensions if extension.dockerfile_path is None
+        ]
+        dockerfile_extensions = [
+            extension
+            for extension in extensions
+            if extension.dockerfile_path is not None
+        ]
         current_image_ref = base_image_ref
         intermediate_refs: list[str] = []
         with log_path.open("w", encoding="utf-8") as log_handle:
             if shell_extensions:
                 target_ref = (
-                    run_config.selection.image_ref if not dockerfile_extensions else _shell_batch_image_ref(run_config)
+                    run_config.selection.image_ref
+                    if not dockerfile_extensions
+                    else _shell_batch_image_ref(run_config)
                 )
                 if target_ref != run_config.selection.image_ref:
                     intermediate_refs.append(target_ref)
@@ -49,28 +65,41 @@ class _ExtensionBuildOperation:
                     self._raise_failed_build(run_config, log_path)
                 current_image_ref = target_ref
             if dockerfile_extensions:
-                current_image_ref, dockerfile_intermediate_refs, returncode = build_dockerfile_extensions(
-                    dockerfile_extensions=dockerfile_extensions,
-                    run_config=run_config,
-                    current_image_ref=current_image_ref,
-                    log_handle=log_handle,
-                    operation_reporter=self._reporter,
+                current_image_ref, dockerfile_intermediate_refs, returncode = (
+                    build_dockerfile_extensions(
+                        dockerfile_extensions=dockerfile_extensions,
+                        run_config=run_config,
+                        current_image_ref=current_image_ref,
+                        log_handle=log_handle,
+                        operation_reporter=self._reporter,
+                    )
                 )
                 intermediate_refs.extend(dockerfile_intermediate_refs)
                 if returncode != 0:
                     self._raise_failed_build(run_config, log_path)
         _cleanup_intermediate_images(intermediate_refs)
-        self._reporter.on_phase_finished("build", f"Extended image build finished for {run_config.selection.image_ref}")
-        logger.info("Extended image build succeeded for %s", run_config.selection.image_ref)
+        self._reporter.on_phase_finished(
+            "build",
+            f"Extended image build finished for {run_config.selection.image_ref}",
+        )
+        logger.info(
+            "Extended image build succeeded for %s", run_config.selection.image_ref
+        )
 
     def _raise_failed_build(self, run_config: RunConfig, log_path: Path) -> None:
-        get_logger().error("Extended image build failed for %s (logs: %s)", run_config.selection.image_ref, log_path)
+        get_logger().error(
+            "Extended image build failed for %s (logs: %s)",
+            run_config.selection.image_ref,
+            log_path,
+        )
         self._reporter.on_phase_failed(
             "build",
             f"Extended image build failed for {run_config.selection.image_ref}",
             log_path,
         )
-        raise DockerError(f"Extended image build failed for {run_config.selection.image_ref}. See log at: {log_path}")
+        raise DockerError(
+            f"Extended image build failed for {run_config.selection.image_ref}. See log at: {log_path}"
+        )
 
 
 def run(
@@ -80,7 +109,9 @@ def run(
     log_path: Path,
     reporter: OperationReporter,
 ) -> None:
-    _ExtensionBuildOperation(reporter).run(run_config, base_image_ref, extensions, log_path)
+    _ExtensionBuildOperation(reporter).run(
+        run_config, base_image_ref, extensions, log_path
+    )
 
 
 def _shell_batch_image_ref(run_config: RunConfig) -> str:
