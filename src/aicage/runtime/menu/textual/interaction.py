@@ -4,15 +4,15 @@ from typing import cast
 from aicage.config.context import ConfigContext
 from aicage.config.run_config import RunConfig
 from aicage.config.run_config_draft import RunConfigDraft
+from aicage.registry.ensure_image import ImageSetupPlan
 from aicage.registry.ensure_util_image import UtilImageSetupAction
-from aicage.reporting import OperationReporter
 from aicage.runtime._confirm import prompt_update_aicage
 from aicage.runtime.menu._containers import ApplicationContainer, ExecutionContainer
 from aicage.runtime.menu._interaction_types import ConfigSelectionResult
 from aicage.runtime.menu.scope_change import ConfigScopeChange
 
 from ._config_app import ConfigApp
-from ._execution_app import ExecutionApp
+from ._execution_app import ImageSetupApp, UtilityImageSetupApp
 from ._image_update_app import ImageUpdateApp
 from .services.execution_reporting import ExecutionReporter
 
@@ -22,14 +22,8 @@ class TextualInteraction:
         self._application_container = application_container
         self._reporter = cast(
             ExecutionReporter,
-            application_container.execution_container(
-                reporter=application_container.textual_reporter()
-            ).reporter(),
+            application_container.execution_container(reporter=application_container.textual_reporter()).reporter(),
         )
-
-    @property
-    def reporter(self) -> OperationReporter:
-        return self._reporter
 
     def configure_run(
         self,
@@ -54,8 +48,11 @@ class TextualInteraction:
             raise KeyboardInterrupt
         return result
 
+    def image_setup_plan(self, run_config: RunConfig) -> ImageSetupPlan:
+        return self._create_execution_container().image_setup_operation().setup_plan(run_config)
+
     def execute_image_setup(self, run_config: RunConfig, update_approved: bool) -> None:
-        result = ExecutionApp(
+        result = ImageSetupApp(
             run_config,
             update_approved,
             self._create_execution_container(),
@@ -63,22 +60,17 @@ class TextualInteraction:
         if isinstance(result, BaseException):
             raise result
 
-    def execute_utility_image_setup(
-        self, image_ref: str, setup_action: UtilImageSetupAction
-    ) -> None:
-        result = ExecutionApp(
-            None,
-            False,
+    def execute_utility_image_setup(self, image_ref: str, setup_action: UtilImageSetupAction) -> None:
+        result = UtilityImageSetupApp(
+            image_ref,
+            setup_action,
             self._create_execution_container(),
-            utility_image_setup=(image_ref, setup_action),
         ).run(inline=True)
         if isinstance(result, BaseException):
             raise result
 
     def _create_execution_container(self) -> ExecutionContainer:
-        return self._application_container.execution_container(
-            reporter=self._application_container.textual_reporter()
-        )
+        return self._application_container.execution_container(reporter=self._application_container.textual_reporter())
 
 
 def _edit_draft_with_textual_app(
