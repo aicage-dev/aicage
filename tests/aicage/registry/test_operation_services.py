@@ -8,7 +8,9 @@ from aicage.registry.ensure_util_image import _UtilityImageOperation
 
 class OperationServicesTests(TestCase):
     def test_create_signature_verification_operation(self) -> None:
-        resolved = operation_services.create_signature_verification_operation(mock.Mock())
+        resolved = operation_services.create_signature_verification_operation(
+            mock.Mock()
+        )
 
         self.assertIsInstance(resolved, SignatureVerificationOperation)
 

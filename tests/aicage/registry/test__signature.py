@@ -177,7 +177,9 @@ class SignatureVerificationTests(TestCase):
         ):
             _signature.resolve_verified_digest(image_ref, reporter=reporter)
         log_mock.assert_called_once_with(constants.COSIGN_IMAGE_REF)
-        pull_mock.assert_called_once_with(constants.COSIGN_IMAGE_REF, log_mock.return_value)
+        pull_mock.assert_called_once_with(
+            constants.COSIGN_IMAGE_REF, log_mock.return_value
+        )
         cleanup_mock.assert_called_once_with(
             constants.COSIGN_IMAGE_REF.partition("@")[0],
             None,

@@ -11,7 +11,9 @@ def create_signature_verification_operation(
     return SignatureVerificationOperation(PullOperation(reporter))
 
 
-def create_utility_image_operation(reporter: OperationReporter) -> _UtilityImageOperation:
+def create_utility_image_operation(
+    reporter: OperationReporter,
+) -> _UtilityImageOperation:
     pull_operation = PullOperation(reporter)
     return _UtilityImageOperation(
         SignatureVerificationOperation(pull_operation),
