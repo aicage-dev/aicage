@@ -19,7 +19,9 @@ class ResourceGpgTests(TestCase):
         with (
             mock.patch.object(_resource_gpg, "_find_container", return_value=container),
         ):
-            self.assertTrue(_resource_gpg._gpg_key_is_usable(client, resource, "FINGERPRINT"))
+            self.assertTrue(
+                _resource_gpg._gpg_key_is_usable(client, resource, "FINGERPRINT")
+            )
 
         client.api.exec_create.assert_called_once_with(
             container.id,
@@ -66,7 +68,9 @@ class ResourceGpgTests(TestCase):
                 _resource_gpg, "_find_container", return_value=mock.Mock()
             ),
         ):
-            self.assertEqual({"FIRST", "SECOND"}, _resource_gpg._gpg_keygrips(client, resource))
+            self.assertEqual(
+                {"FIRST", "SECOND"}, _resource_gpg._gpg_keygrips(client, resource)
+            )
 
     def test_gpg_metadata_reads_active_and_source_sidecar_state(self) -> None:
         resource = _resources([_CredentialProtocol.GPG])[0]

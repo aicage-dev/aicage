@@ -108,8 +108,7 @@ class CredentialAgentResourcesTests(TestCase):
             ),
         ):
             _resources._ensure_resources(
-                client,
-                [self._ssh], _ImageSpec("image:tag", "image-id", "0:0")
+                client, [self._ssh], _ImageSpec("image:tag", "image-id", "0:0")
             )
 
         container.remove.assert_not_called()

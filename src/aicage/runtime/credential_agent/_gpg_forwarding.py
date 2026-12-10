@@ -90,7 +90,8 @@ class _GpgSidecar:
         self, resources: list[_CredentialResource], *, interactive: bool
     ) -> None:
         resource = next(
-            (item for item in resources if item.protocol is _CredentialProtocol.GPG), None
+            (item for item in resources if item.protocol is _CredentialProtocol.GPG),
+            None,
         )
         if resource is None:
             return

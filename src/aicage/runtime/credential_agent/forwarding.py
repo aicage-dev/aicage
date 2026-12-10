@@ -52,9 +52,7 @@ def plan_credentials(
 
 
 class CredentialAgentOperation:
-    def prepare(
-        self, plan: CredentialPlan, *, interactive: bool
-    ) -> CredentialSetup:
+    def prepare(self, plan: CredentialPlan, *, interactive: bool) -> CredentialSetup:
         return CredentialSetup(
             plan,
             self._prepare_plan(plan, interactive=interactive),

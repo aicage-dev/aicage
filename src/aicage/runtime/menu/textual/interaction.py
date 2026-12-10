@@ -81,9 +81,13 @@ class TextualInteraction:
     def prepare_credentials(
         self, plan: CredentialPlan, *, interactive: bool
     ) -> CredentialSetup:
-        return self._create_execution_container().credential_agent_operation().prepare(
-            plan,
-            interactive=interactive,
+        return (
+            self._create_execution_container()
+            .credential_agent_operation()
+            .prepare(
+                plan,
+                interactive=interactive,
+            )
         )
 
     def _create_execution_container(self) -> ExecutionContainer:

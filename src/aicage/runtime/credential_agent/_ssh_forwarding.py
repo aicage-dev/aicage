@@ -197,7 +197,8 @@ class _SshSidecar:
         self, resources: list[_CredentialResource], *, interactive: bool
     ) -> None:
         resource = next(
-            (item for item in resources if item.protocol is _CredentialProtocol.SSH), None
+            (item for item in resources if item.protocol is _CredentialProtocol.SSH),
+            None,
         )
         if resource is None:
             return
@@ -214,7 +215,9 @@ class _SshSidecar:
                 _sidecar_ssh_key_fingerprint(self._client, resource, sidecar_key)
             ] = (key, sidecar_key, container_project_path(key))
         sidecar_keys = {
-            _sidecar_ssh_identity_fingerprint(self._client, resource, identity): identity
+            _sidecar_ssh_identity_fingerprint(
+                self._client, resource, identity
+            ): identity
             for identity in _list_ssh_identities(self._client, resource)
         }
         for fingerprint, identity in sidecar_keys.items():
@@ -234,7 +237,9 @@ class _SshSidecar:
                         ) from None
                     if interactive:
                         try:
-                            _load_ssh_key_interactively(resource, sidecar_key, target_key)
+                            _load_ssh_key_interactively(
+                                resource, sidecar_key, target_key
+                            )
                         except DockerError:
                             _warn_unavailable_ssh_key(key, "credential sidecar")
                     else:

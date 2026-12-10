@@ -114,7 +114,9 @@ class TextualInteractionTests(TestCase):
             interactive=True,
         )
 
-        credential_agent_operation.prepare.assert_called_once_with(plan, interactive=True)
+        credential_agent_operation.prepare.assert_called_once_with(
+            plan, interactive=True
+        )
 
     def test_create_execution_container_uses_a_distinct_reporter_for_each_execution(
         self,

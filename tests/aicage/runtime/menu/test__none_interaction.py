@@ -286,7 +286,9 @@ class CredentialAgentOperationTests(TestCase):
             interactive=False,
         )
 
-        credential_agent_operation.prepare.assert_called_once_with(plan, interactive=False)
+        credential_agent_operation.prepare.assert_called_once_with(
+            plan, interactive=False
+        )
 
 
 class RuntimeUpdateTests(TestCase):
