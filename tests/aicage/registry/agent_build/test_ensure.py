@@ -44,7 +44,9 @@ def _operation(
             ("BaseBuildOperation", base_build_operation or mock.Mock()),
             ("AgentImageBuildOperation", agent_image_build_operation or mock.Mock()),
         ):
-            stack.enter_context(mock.patch.object(ensure_module, name, return_value=value))
+            stack.enter_context(
+                mock.patch.object(ensure_module, name, return_value=value)
+            )
         return ensure_module.AgentBuildOperation(reporter)
 
 
@@ -102,7 +104,9 @@ class EnsureLocalImageTests(TestCase):
                 _operation(
                     reporter,
                     agent_version_checker=mock.Mock(
-                        get_version=mock.Mock(side_effect=RegistryError("version failed"))
+                        get_version=mock.Mock(
+                            side_effect=RegistryError("version failed")
+                        )
                     ),
                 ).ensure(run_config, update_approved=False)
 
@@ -309,6 +313,8 @@ class EnsureLocalImageTests(TestCase):
                 action=_BaseRefreshAction.CONFIRM_PULL,
             ),
         ):
-            plan = _operation(mock.Mock(), agent_version_checker=mock.Mock()).setup_plan(run_config)
+            plan = _operation(
+                mock.Mock(), agent_version_checker=mock.Mock()
+            ).setup_plan(run_config)
 
         assert plan is AgentBuildSetupAction.CONFIRM_UPDATE

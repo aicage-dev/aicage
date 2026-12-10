@@ -18,7 +18,9 @@ def _operation(
     custom_base_build_operation: mock.Mock | None = None,
 ) -> _ensure.BaseBuildOperation:
     with mock.patch.object(
-        _ensure, "CustomBaseBuildOperation", return_value=custom_base_build_operation or mock.Mock()
+        _ensure,
+        "CustomBaseBuildOperation",
+        return_value=custom_base_build_operation or mock.Mock(),
     ):
         return _ensure.BaseBuildOperation(mock.Mock())
 
@@ -54,7 +56,9 @@ class EnsureCustomBaseImageTests(TestCase):
                     return_value="sha256:remote",
                 ),
             ):
-                _operation(custom_base_build_operation).ensure("custom", base_metadata, base_dir)
+                _operation(custom_base_build_operation).ensure(
+                    "custom", base_metadata, base_dir
+                )
 
             custom_base_build_operation.run.assert_called_once()
             record_path = state_dir / "base-custom.yml"
@@ -96,7 +100,9 @@ class EnsureCustomBaseImageTests(TestCase):
                         built_at="2024-01-01T00:00:00+00:00",
                     )
                 )
-                _operation(custom_base_build_operation).ensure("custom", base_metadata, base_dir)
+                _operation(custom_base_build_operation).ensure(
+                    "custom", base_metadata, base_dir
+                )
 
             custom_base_build_operation.run.assert_not_called()
 
@@ -126,7 +132,9 @@ class EnsureCustomBaseImageTests(TestCase):
                 ),
             ):
                 with self.assertRaises(DockerError):
-                    _operation(custom_base_build_operation).ensure("custom", base_metadata, base_dir)
+                    _operation(custom_base_build_operation).ensure(
+                        "custom", base_metadata, base_dir
+                    )
 
     @staticmethod
     def test_ensure_cleans_up_old_digest() -> None:

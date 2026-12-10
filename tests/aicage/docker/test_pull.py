@@ -15,7 +15,9 @@ class DockerPullTests(TestCase):
             log_path = Path(tmp_dir) / "pull.log"
             with (
                 mock.patch("aicage.docker.pull.register_cleanup") as register_mock,
-                mock.patch("aicage.docker.pull.create_pull_client", return_value=client),
+                mock.patch(
+                    "aicage.docker.pull.create_pull_client", return_value=client
+                ),
             ):
                 PullOperation(reporting.ConsoleOperationReporter()).pull(
                     "ghcr.io/aicage/aicage:latest",
@@ -57,7 +59,9 @@ class DockerPullTests(TestCase):
                 mock.patch(
                     "aicage.docker.pull.time.monotonic", side_effect=[1.0, 2.0, 3.0]
                 ),
-                mock.patch("aicage.docker.pull.create_pull_client", return_value=client),
+                mock.patch(
+                    "aicage.docker.pull.create_pull_client", return_value=client
+                ),
             ):
                 PullOperation(reporting.ConsoleOperationReporter()).pull(
                     "ghcr.io/aicage/aicage:latest",
@@ -122,7 +126,9 @@ class DockerPullTests(TestCase):
                 mock.patch(
                     "aicage.docker.pull._report_progress"
                 ) as report_progress_mock,
-                mock.patch("aicage.docker.pull.create_pull_client", return_value=client),
+                mock.patch(
+                    "aicage.docker.pull.create_pull_client", return_value=client
+                ),
             ):
                 PullOperation(reporter).pull(
                     "ghcr.io/aicage/aicage:latest",

@@ -4,7 +4,10 @@ from enum import Enum
 from aicage.config.run_config import RunConfig
 from aicage.paths import CUSTOM_BASES_DIR
 from aicage.registry._pull_decision import _PullDecisionAction, pull_decision_plan
-from aicage.registry.agent_build.ensure import AgentBuildOperation, AgentBuildSetupAction
+from aicage.registry.agent_build.ensure import (
+    AgentBuildOperation,
+    AgentBuildSetupAction,
+)
 from aicage.registry.agent_build.refs import get_base_image_ref
 from aicage.registry.extension_build.ensure import (
     build_needed as extension_build_needed,

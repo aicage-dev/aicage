@@ -29,7 +29,9 @@ def util_image_setup_action(image_ref: str) -> UtilImageSetupAction:
 class UtilityImageOperation:
     def __init__(self, reporter: OperationReporter) -> None:
         self._pull_operation = PullOperation(reporter)
-        self._signature_verification = SignatureVerificationOperation(self._pull_operation)
+        self._signature_verification = SignatureVerificationOperation(
+            self._pull_operation
+        )
 
     def ensure(
         self,

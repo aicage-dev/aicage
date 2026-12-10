@@ -30,9 +30,7 @@ class AgentVersionCheckTests(TestCase):
         with mock.patch.object(
             checker,
             "run_host",
-            return_value=command._CommandResult(
-                success=True, output="1.2.3", error=""
-            ),
+            return_value=command._CommandResult(success=True, output="1.2.3", error=""),
         ):
             result = AgentVersionChecker(utility_image_operation).get_version(
                 "custom", self._agent_metadata(), agent_dir
@@ -68,7 +66,9 @@ class AgentVersionCheckTests(TestCase):
 
         self.assertEqual("1.2.3", result)
         self.assertEqual("1.2.3", VersionCheckStore().load("custom"))
-        version_check_image_operation.run.assert_called_once_with(VERSION_CHECK_IMAGE, agent_dir)
+        version_check_image_operation.run.assert_called_once_with(
+            VERSION_CHECK_IMAGE, agent_dir
+        )
 
     def test_get_version_raises_when_version_check_image_fails(self) -> None:
         agent_dir = self._agent_dir()
@@ -96,7 +96,9 @@ class AgentVersionCheckTests(TestCase):
             )
 
         self.assertIn("version check failed", str(raised.exception))
-        version_check_image_operation.run.assert_called_once_with(VERSION_CHECK_IMAGE, agent_dir)
+        version_check_image_operation.run.assert_called_once_with(
+            VERSION_CHECK_IMAGE, agent_dir
+        )
 
     def test_get_version_uses_cached_version_for_local_agent_when_offline(self) -> None:
         agent_dir = self._agent_dir()
@@ -124,7 +126,9 @@ class AgentVersionCheckTests(TestCase):
             )
 
         self.assertEqual("9.9.9", result)
-        version_check_image_operation.run.assert_called_once_with(VERSION_CHECK_IMAGE, agent_dir)
+        version_check_image_operation.run.assert_called_once_with(
+            VERSION_CHECK_IMAGE, agent_dir
+        )
 
     def test_get_version_raises_on_missing_version_script(self) -> None:
         agent_dir = Path(self._temporary_directory.name) / "custom"

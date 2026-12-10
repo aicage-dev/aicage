@@ -44,7 +44,9 @@ class AgentBuildOperation:
     def __init__(self, reporter: OperationReporter) -> None:
         self._reporter = reporter
         self._pull_operation = PullOperation(reporter)
-        self._agent_version_checker = AgentVersionChecker(UtilityImageOperation(reporter))
+        self._agent_version_checker = AgentVersionChecker(
+            UtilityImageOperation(reporter)
+        )
         self._base_build_operation = BaseBuildOperation(reporter)
         self._agent_image_build_operation = AgentImageBuildOperation(reporter)
 
@@ -52,7 +54,9 @@ class AgentBuildOperation:
         agent_metadata = run_config.context.agents[run_config.agent]
         definition_dir = agent_metadata.local_definition_dir
         base_metadata = run_config.context.bases[run_config.selection.base]
-        custom_base = base_metadata.local_definition_dir.is_relative_to(CUSTOM_BASES_DIR)
+        custom_base = base_metadata.local_definition_dir.is_relative_to(
+            CUSTOM_BASES_DIR
+        )
         base_image = get_base_image_ref(run_config)
         image_ref = run_config.selection.agent_image_ref
         if custom_base:
@@ -113,7 +117,9 @@ class AgentBuildOperation:
         agent_metadata = run_config.context.agents[run_config.agent]
         definition_dir = agent_metadata.local_definition_dir
         base_metadata = run_config.context.bases[run_config.selection.base]
-        custom_base = base_metadata.local_definition_dir.is_relative_to(CUSTOM_BASES_DIR)
+        custom_base = base_metadata.local_definition_dir.is_relative_to(
+            CUSTOM_BASES_DIR
+        )
         base_image = get_base_image_ref(run_config)
         image_ref = run_config.selection.agent_image_ref
         if custom_base and base_build_needed(

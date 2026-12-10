@@ -12,7 +12,9 @@ class ImagePullOperation:
     def __init__(self, reporter: OperationReporter) -> None:
         self._reporter = reporter
         self._pull_operation = PullOperation(reporter)
-        self._signature_verification = SignatureVerificationOperation(self._pull_operation)
+        self._signature_verification = SignatureVerificationOperation(
+            self._pull_operation
+        )
 
     def pull(self, image_ref: str, update_approved: bool) -> None:
         logger = get_logger()

@@ -74,7 +74,9 @@ class DockerInvocationTests(TestCase):
                     "aicage.registry.image_pull.pull_log_path", return_value=log_path
                 ),
                 mock.patch("sys.stdout", new_callable=io.StringIO) as stdout,
-                mock.patch("aicage.docker.pull.create_pull_client", return_value=client),
+                mock.patch(
+                    "aicage.docker.pull.create_pull_client", return_value=client
+                ),
             ):
                 _image_pull_operation(reporter).pull(image_ref, False)
             remote_mock.assert_not_called()
@@ -147,7 +149,9 @@ class DockerInvocationTests(TestCase):
                     "aicage.registry.image_pull.pull_log_path", return_value=log_path
                 ),
                 mock.patch("sys.stdout", new_callable=io.StringIO),
-                mock.patch("aicage.docker.pull.create_pull_client", return_value=client),
+                mock.patch(
+                    "aicage.docker.pull.create_pull_client", return_value=client
+                ),
             ):
                 with self.assertRaises(DockerException):
                     _image_pull_operation(reporter).pull(image_ref, False)

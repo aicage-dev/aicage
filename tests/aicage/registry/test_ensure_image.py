@@ -11,9 +11,7 @@ from aicage.registry.agent_build.ensure import AgentBuildSetupAction
 from aicage.registry.ensure_image import (
     ImageSetupAction,
 )
-from aicage.registry.ensure_image import (
-    ImageSetupOperation as _ImageSetupOperation,
-)
+from aicage.registry.ensure_image import ImageSetupOperation as _ImageSetupOperation
 
 
 def _image_setup_operation(
@@ -45,13 +43,19 @@ class EnsureImageTests(TestCase):
         run_config = _run_config(build_local=False, extensions=[])
         reporter = mock.Mock()
         image_pull_operation = mock.Mock()
-        with mock.patch("aicage.registry.ensure_image.ensure_extended_image") as extended_mock:
-            _image_setup_operation(reporter, image_pull_operation=image_pull_operation).ensure(
+        with mock.patch(
+            "aicage.registry.ensure_image.ensure_extended_image"
+        ) as extended_mock:
+            _image_setup_operation(
+                reporter, image_pull_operation=image_pull_operation
+            ).ensure(
                 run_config,
                 update_approved=False,
             )
 
-        image_pull_operation.pull.assert_called_once_with(run_config.selection.agent_image_ref, False)
+        image_pull_operation.pull.assert_called_once_with(
+            run_config.selection.agent_image_ref, False
+        )
         extended_mock.assert_not_called()
 
     @staticmethod
@@ -79,10 +83,14 @@ class EnsureImageTests(TestCase):
         run_config = _run_config(build_local=True, extensions=["extra"])
         reporter = mock.Mock()
         with (
-            mock.patch("aicage.registry.ensure_image.ensure_extended_image") as extended_mock,
+            mock.patch(
+                "aicage.registry.ensure_image.ensure_extended_image"
+            ) as extended_mock,
         ):
             agent_build_operation = mock.Mock()
-            _image_setup_operation(reporter, agent_build_operation).ensure(run_config, update_approved=False)
+            _image_setup_operation(reporter, agent_build_operation).ensure(
+                run_config, update_approved=False
+            )
 
         agent_build_operation.ensure.assert_called_once_with(run_config, False)
         extended_mock.assert_called_once_with(run_config, reporter)
@@ -139,9 +147,13 @@ class EnsureImageTests(TestCase):
         run_config = _run_config(build_local=True, extensions=[])
         reporter = mock.Mock()
 
-        agent_build_operation = mock.Mock(setup_plan=mock.Mock(return_value=AgentBuildSetupAction.BUILD))
+        agent_build_operation = mock.Mock(
+            setup_plan=mock.Mock(return_value=AgentBuildSetupAction.BUILD)
+        )
 
-        plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(run_config)
+        plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(
+            run_config
+        )
 
         assert plan.action is ImageSetupAction.SETUP
 
@@ -192,8 +204,12 @@ class EnsureImageTests(TestCase):
         agent_build_operation = mock.Mock(
             setup_plan=mock.Mock(return_value=AgentBuildSetupAction.CONFIRM_UPDATE)
         )
-        with mock.patch("aicage.registry.ensure_image.extension_build_needed", return_value=True):
-            plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(run_config)
+        with mock.patch(
+            "aicage.registry.ensure_image.extension_build_needed", return_value=True
+        ):
+            plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(
+                run_config
+            )
 
         assert plan.action is ImageSetupAction.CONFIRM_UPDATE_AND_DO_SETUP
         assert plan.image_ref == f"{IMAGE_REGISTRY}/{IMAGE_BASE_REPOSITORY}:ubuntu"
@@ -206,7 +222,9 @@ class EnsureImageTests(TestCase):
         agent_build_operation = mock.Mock(
             setup_plan=mock.Mock(return_value=AgentBuildSetupAction.USE_LOCAL)
         )
-        plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(run_config)
+        plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(
+            run_config
+        )
 
         assert plan.action is ImageSetupAction.SKIP
         assert plan.image_ref == f"{IMAGE_REGISTRY}/{IMAGE_BASE_REPOSITORY}:ubuntu"
@@ -220,7 +238,9 @@ class EnsureImageTests(TestCase):
         agent_build_operation = mock.Mock(
             setup_plan=mock.Mock(return_value=AgentBuildSetupAction.CONFIRM_UPDATE)
         )
-        plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(run_config)
+        plan = _image_setup_operation(reporter, agent_build_operation).setup_plan(
+            run_config
+        )
 
         assert plan.action is ImageSetupAction.CONFIRM_UPDATE_AND_DO_SETUP
         assert plan.image_ref == f"{IMAGE_REGISTRY}/{IMAGE_BASE_REPOSITORY}:ubuntu"

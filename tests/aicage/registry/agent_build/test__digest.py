@@ -18,7 +18,9 @@ class LocalBuildDigestTests(TestCase):
                 "aicage.registry.agent_build._digest.resolve_verified_digest",
                 side_effect=RegistryError("offline"),
             ),
-            mock.patch("aicage.registry.agent_build._digest.PullOperation.pull") as run_mock,
+            mock.patch(
+                "aicage.registry.agent_build._digest.PullOperation.pull"
+            ) as run_mock,
             mock.patch(
                 "aicage.registry.agent_build._digest.cleanup_old_digest"
             ) as cleanup_mock,
@@ -44,7 +46,9 @@ class LocalBuildDigestTests(TestCase):
                 "aicage.registry.agent_build._digest.resolve_verified_digest",
                 side_effect=RegistryError("offline"),
             ),
-            mock.patch("aicage.registry.agent_build._digest.PullOperation.pull") as run_mock,
+            mock.patch(
+                "aicage.registry.agent_build._digest.PullOperation.pull"
+            ) as run_mock,
         ):
             with self.assertRaises(RegistryError) as exc:
                 _digest.resolve_base_digest(
@@ -69,7 +73,9 @@ class LocalBuildDigestTests(TestCase):
                 "aicage.registry.agent_build._digest.resolve_verified_digest",
                 return_value="ghcr.io/aicage/aicage-image-base@sha256:local",
             ),
-            mock.patch("aicage.registry.agent_build._digest.PullOperation.pull") as run_mock,
+            mock.patch(
+                "aicage.registry.agent_build._digest.PullOperation.pull"
+            ) as run_mock,
             mock.patch(
                 "aicage.registry.agent_build._digest.cleanup_old_digest"
             ) as cleanup_mock,
@@ -149,7 +155,9 @@ class LocalBuildDigestTests(TestCase):
                         base_repository="ghcr.io/aicage/aicage-image-base",
                         reporter=reporter,
                         pull_operation=mock.Mock(
-                            pull=mock.Mock(side_effect=RegistryError("docker pull failed"))
+                            pull=mock.Mock(
+                                side_effect=RegistryError("docker pull failed")
+                            )
                         ),
                     )
             self.assertIn("docker pull failed", str(exc.exception))
