@@ -17,7 +17,9 @@ def create_signature_verification_operation(
     return SignatureVerificationOperation(PullOperation(reporter))
 
 
-def create_utility_image_operation(reporter: OperationReporter) -> _UtilityImageOperation:
+def create_utility_image_operation(
+    reporter: OperationReporter,
+) -> _UtilityImageOperation:
     pull_operation = PullOperation(reporter)
     return _UtilityImageOperation(
         SignatureVerificationOperation(pull_operation),
@@ -35,6 +37,4 @@ def create_image_pull_operation(reporter: OperationReporter) -> ImagePullOperati
 
 
 def create_agent_version_checker(reporter: OperationReporter) -> AgentVersionChecker:
-    return _create_agent_version_checker(
-        create_utility_image_operation(reporter)
-    )
+    return _create_agent_version_checker(create_utility_image_operation(reporter))
