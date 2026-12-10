@@ -23,7 +23,9 @@ class _AgentBuildOperation:
     ) -> None:
         logger = get_logger()
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        self._reporter.on_phase_started("build", f"Building local image {image_ref}", log_path)
+        self._reporter.on_phase_started(
+            "build", f"Building local image {image_ref}", log_path
+        )
         logger.info("Building local image %s (logs: %s)", image_ref, log_path)
 
         dockerfile_path = find_packaged_path("agent-build/Dockerfile")
@@ -50,11 +52,19 @@ class _AgentBuildOperation:
                 self._reporter,
             )
         if returncode != 0:
-            logger.error("Local image build failed for %s (logs: %s)", image_ref, log_path)
-            self._reporter.on_phase_failed("build", f"Local image build failed for {image_ref}", log_path)
-            raise DockerError(f"Local image build failed for {image_ref}. See log at: {log_path}")
+            logger.error(
+                "Local image build failed for %s (logs: %s)", image_ref, log_path
+            )
+            self._reporter.on_phase_failed(
+                "build", f"Local image build failed for {image_ref}", log_path
+            )
+            raise DockerError(
+                f"Local image build failed for {image_ref}. See log at: {log_path}"
+            )
 
-        self._reporter.on_phase_finished("build", f"Local image build finished for {image_ref}")
+        self._reporter.on_phase_finished(
+            "build", f"Local image build finished for {image_ref}"
+        )
         logger.info("Local image build succeeded for %s", image_ref)
 
 
