@@ -183,9 +183,7 @@ class DockerInvocationTests(TestCase):
                 mock.patch(
                     "aicage.registry._image_pull.SignatureVerificationOperation.resolve_verified_digest"
                 ) as verify_mock,
-                mock.patch(
-                    "aicage.docker.pull.create_pull_client"
-                ) as client_mock,
+                mock.patch("aicage.docker.pull.create_pull_client") as client_mock,
                 mock.patch(
                     "aicage.registry._image_pull.cleanup_old_digest"
                 ) as cleanup_mock,
@@ -225,9 +223,7 @@ class DockerInvocationTests(TestCase):
                 mock.patch(
                     "aicage.registry._image_pull.SignatureVerificationOperation.resolve_verified_digest"
                 ) as verify_mock,
-                mock.patch(
-                    "aicage.docker.pull.create_pull_client"
-                ) as client_mock,
+                mock.patch("aicage.docker.pull.create_pull_client") as client_mock,
                 mock.patch(
                     "aicage.registry._image_pull.cleanup_old_digest"
                 ) as cleanup_mock,
