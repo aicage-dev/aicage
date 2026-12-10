@@ -85,7 +85,9 @@ class SignatureVerificationOperation:
 
 
 def resolve_verified_digest(image_ref: str, reporter: OperationReporter) -> str:
-    return SignatureVerificationOperation(PullOperation(reporter)).resolve_verified_digest(image_ref)
+    return SignatureVerificationOperation(
+        PullOperation(reporter)
+    ).resolve_verified_digest(image_ref)
 
 
 def _with_digest(image_ref: str, digest: str) -> str:
