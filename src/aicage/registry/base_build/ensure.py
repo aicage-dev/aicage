@@ -39,7 +39,9 @@ class _BaseBuildOperation:
         def _run_build() -> None:
             old_digest = None
             if local_exists:
-                old_digest = get_local_repo_digest_for_repo(target_image_ref, LOCAL_IMAGE_BASE_REPOSITORY)
+                old_digest = get_local_repo_digest_for_repo(
+                    target_image_ref, LOCAL_IMAGE_BASE_REPOSITORY
+                )
             run(
                 build_root=base_dir,
                 from_image=base_metadata.from_image,
@@ -47,7 +49,9 @@ class _BaseBuildOperation:
                 log_path=build_log_path(base),
                 reporter=self._reporter,
             )
-            cleanup_old_digest(LOCAL_IMAGE_BASE_REPOSITORY, old_digest, target_image_ref)
+            cleanup_old_digest(
+                LOCAL_IMAGE_BASE_REPOSITORY, old_digest, target_image_ref
+            )
 
         maybe_build(
             load_record=lambda: store.load(base),

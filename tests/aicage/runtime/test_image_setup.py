@@ -9,7 +9,9 @@ class PrepareImageTests(TestCase):
     def test_prepare_image_skips_execution_when_setup_not_needed() -> None:
         run_config = mock.Mock()
         interaction = mock.Mock()
-        interaction.image_setup_plan.return_value = ImageSetupPlan(ImageSetupAction.SKIP, "repo:tag")
+        interaction.image_setup_plan.return_value = ImageSetupPlan(
+            ImageSetupAction.SKIP, "repo:tag"
+        )
         image_setup.prepare_image(run_config, interaction)
         interaction.execute_image_setup.assert_not_called()
 
@@ -17,7 +19,9 @@ class PrepareImageTests(TestCase):
     def test_prepare_image_runs_execution_when_setup_is_needed() -> None:
         run_config = mock.Mock()
         interaction = mock.Mock()
-        interaction.image_setup_plan.return_value = ImageSetupPlan(ImageSetupAction.SETUP, "repo:tag")
+        interaction.image_setup_plan.return_value = ImageSetupPlan(
+            ImageSetupAction.SETUP, "repo:tag"
+        )
         image_setup.prepare_image(run_config, interaction)
         interaction.execute_image_setup.assert_called_once_with(run_config, False)
 
@@ -46,6 +50,8 @@ class PrepareImageTests(TestCase):
     def test_prepare_image_skips_execution_when_only_confirmation_declined() -> None:
         run_config = mock.Mock()
         interaction = mock.Mock(confirm_image_update=mock.Mock(return_value=False))
-        interaction.image_setup_plan.return_value = ImageSetupPlan(ImageSetupAction.CONFIRM_UPDATE, "repo:tag")
+        interaction.image_setup_plan.return_value = ImageSetupPlan(
+            ImageSetupAction.CONFIRM_UPDATE, "repo:tag"
+        )
         image_setup.prepare_image(run_config, interaction)
         interaction.execute_image_setup.assert_not_called()
