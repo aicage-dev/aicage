@@ -16,14 +16,18 @@ from ._test_support import _build_context, _build_draft, _build_execution_contai
 
 class NoneInteractionTests(TestCase):
     def test_init(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
 
         self.assertEqual("_NoneInteraction", resolved.__class__.__name__)
 
 
 class ConfigureRunTests(TestCase):
     def test_configure_run(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
             ParsedArgs(
@@ -67,7 +71,9 @@ class ConfigureRunTests(TestCase):
         persist_docker_args_mock.assert_not_called()
 
     def test_configure_run_skips_implicit_mounts_for_config_update(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu", extensions=["gh"]),
             ConfigUpdateArgs(
@@ -101,7 +107,9 @@ class ConfigureRunTests(TestCase):
         self.assertEqual("--cli", draft.agent_cfg.docker_args)
 
     def test_configure_run_does_not_apply_cli_mount_preferences_for_run(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
             ParsedArgs(
@@ -132,7 +140,9 @@ class ConfigureRunTests(TestCase):
     def test_configure_run_selects_configured_extensions_without_cli_extensions(
         self,
     ) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
             ParsedArgs(False, "", "codex", [], False, [], menu="none"),
@@ -159,7 +169,9 @@ class ConfigureRunTests(TestCase):
     def test_configure_run_does_not_apply_cli_mount_preferences_for_git_off(
         self,
     ) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
             ParsedArgs(False, "", "codex", [], False, [], menu="none", git=False),
@@ -179,7 +191,9 @@ class ConfigureRunTests(TestCase):
         self.assertIsNone(draft.agent_cfg.mounts.gitconfig)
 
     def test_configure_run_does_not_apply_cli_credential_preferences(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
             ParsedArgs(
@@ -217,7 +231,9 @@ class ExecuteImageSetupTests(TestCase):
         execution_container = _build_execution_container(mock.Mock())
         execution_container.image_setup_operation.override(providers.Object(operation))
 
-        _none_interaction._NoneInteraction(execution_container).image_setup_plan(mock.Mock())
+        _none_interaction._NoneInteraction(execution_container).image_setup_plan(
+            mock.Mock()
+        )
 
         operation.setup_plan.assert_called_once()
 
@@ -257,12 +273,16 @@ class ExecuteUtilityImageSetupTests(TestCase):
 
 class RuntimeUpdateTests(TestCase):
     def test_confirm_aicage_update(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
 
         self.assertTrue(resolved.confirm_aicage_update("1.0.0", "1.1.0"))
 
     def test_confirm_image_update(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
 
         self.assertTrue(resolved.confirm_image_update("repo:tag"))
 
