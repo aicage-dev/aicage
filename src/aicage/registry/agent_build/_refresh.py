@@ -32,18 +32,14 @@ def refresh_base_image(
     plan = refresh_base_image_plan(base_image_ref, base_repository)
     match plan.action:
         case _BaseRefreshAction.PULL_NOW:
-            return resolve_base_digest(
-                base_image_ref, base_repository, reporter=reporter
-            )
+            return resolve_base_digest(base_image_ref, base_repository, reporter=reporter)
         case _BaseRefreshAction.USE_LOCAL:
             return plan.image_ref
         case _BaseRefreshAction.CONFIRM_PULL:
             if not update_approved:
                 logger.info("Base image pull not required for %s", base_image_ref)
                 return plan.image_ref
-            return resolve_base_digest(
-                base_image_ref, base_repository, reporter=reporter
-            )
+            return resolve_base_digest(base_image_ref, base_repository, reporter=reporter)
 
 
 def refresh_base_image_plan(
@@ -56,9 +52,7 @@ def refresh_base_image_plan(
     remote_digest = get_remote_digest(base_image_ref)
     if remote_digest is None:
         if local_ref is None:
-            raise RegistryError(
-                f"Failed to resolve remote digest for {base_image_ref}."
-            )
+            raise RegistryError(f"Failed to resolve remote digest for {base_image_ref}.")
         logger.warning("Base image digest check failed; using local base image.")
         return _BaseRefreshPlan(
             image_ref=local_ref,
