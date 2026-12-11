@@ -38,18 +38,29 @@ class RuntimeConfigTests(TestCase):
             with self.subTest(scope=scope):
                 store = mock.Mock(spec=SettingsStore)
                 _save_scope_config(store, directory, scope, config)
-                self.assertEqual([mock.call(*args)], getattr(store, method).call_args_list)
+                self.assertEqual(
+                    [mock.call(*args)], getattr(store, method).call_args_list
+                )
                 self.assertEqual([getattr(mock.call, method)(*args)], store.mock_calls)
 
     def test_scope_config_inherits_parent_scopes(self) -> None:
         directory = Path("/workspace/project")
         store = mock.Mock()
-        store.load_global.return_value = ProjectConfig(path="/", agents={"codex": AgentConfig(docker_args="--global")})
-        tree_configs = {path: ProjectConfig(path=str(path)) for path in [*directory.parents, directory]}
-        tree_configs[directory.parent].agents["codex"] = AgentConfig(docker_args="--parent")
+        store.load_global.return_value = ProjectConfig(
+            path="/", agents={"codex": AgentConfig(docker_args="--global")}
+        )
+        tree_configs = {
+            path: ProjectConfig(path=str(path))
+            for path in [*directory.parents, directory]
+        }
+        tree_configs[directory.parent].agents["codex"] = AgentConfig(
+            docker_args="--parent"
+        )
         tree_configs[directory].agents["codex"] = AgentConfig(docker_args="--tree")
         store.load_tree.side_effect = tree_configs.__getitem__
-        project = ProjectConfig(path=str(directory), agents={"codex": AgentConfig(docker_args="--project")})
+        project = ProjectConfig(
+            path=str(directory), agents={"codex": AgentConfig(docker_args="--project")}
+        )
         store.load_project.return_value = project
 
         config, inherited = _scope_config(store, directory, ConfigScope.TREE)
@@ -58,7 +69,9 @@ class RuntimeConfigTests(TestCase):
 
         config, inherited = _scope_config(store, directory, ConfigScope.PROJECT)
         self.assertIs(config, project)
-        self.assertEqual("--global --parent --tree", inherited.agents["codex"].docker_args)
+        self.assertEqual(
+            "--global --parent --tree", inherited.agents["codex"].docker_args
+        )
 
     def test_load_run_config_resolves_file_backed_inherited_config(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

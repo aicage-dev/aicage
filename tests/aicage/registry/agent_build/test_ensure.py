@@ -330,13 +330,25 @@ class EnsureLocalImageTests(TestCase):
                 mock.patch.object(
                     ensure_module,
                     "refresh_base_image_plan",
-                    return_value=mock.Mock(image_ref="base@sha256:refreshed", action=_BaseRefreshAction.USE_LOCAL),
+                    return_value=mock.Mock(
+                        image_ref="base@sha256:refreshed",
+                        action=_BaseRefreshAction.USE_LOCAL,
+                    ),
                 ),
                 mock.patch.object(ensure_module, "BuildStore") as store,
-                mock.patch.object(ensure_module, "_get_agent_version", return_value="1.2.3"),
-                mock.patch.object(ensure_module, "should_rebuild", return_value=rebuild) as decision,
+                mock.patch.object(
+                    ensure_module, "_get_agent_version", return_value="1.2.3"
+                ),
+                mock.patch.object(
+                    ensure_module, "should_rebuild", return_value=rebuild
+                ) as decision,
             ):
                 plan = _operation(mock.Mock()).setup_plan(run_config)
             self.assertIs(plan, expected)
-            self.assertEqual("base@sha256:refreshed", decision.call_args.kwargs["base_image_ref"])
-            self.assertIs(store.return_value.load.return_value, decision.call_args.kwargs["record"])
+            self.assertEqual(
+                "base@sha256:refreshed", decision.call_args.kwargs["base_image_ref"]
+            )
+            self.assertIs(
+                store.return_value.load.return_value,
+                decision.call_args.kwargs["record"],
+            )
