@@ -27,13 +27,13 @@ console reporter. Neither reporter escapes its execution container.
 
 ## Component rules
 
-| Kind | Examples | Treatment |
-| --- | --- | --- |
-| Operation input | `RunConfig`, image ref, path, CLI choice | Method argument |
-| Pure logic | parsing, selection, value transforms | Function or dataclass |
-| Runtime service | image setup, registry operations, credential-image setup | Execution-scoped DI component |
-| External adapter | Docker SDK, registry/network client, process/filesystem store | Injected component or factory |
-| Process configuration | logging setup, immutable settings, provider factories | Application container |
+| Kind                  | Examples                                                      | Treatment                     |
+|-----------------------|---------------------------------------------------------------|-------------------------------|
+| Operation input       | `RunConfig`, image ref, path, CLI choice                      | Method argument               |
+| Pure logic            | parsing, selection, value transforms                          | Function or dataclass         |
+| Runtime service       | image setup, registry operations, credential-image setup      | Execution-scoped DI component |
+| External adapter      | Docker SDK, registry/network client, process/filesystem store | Injected component or factory |
+| Process configuration | logging setup, immutable settings, provider factories         | Application container         |
 
 Do not inject values merely because they are available from the container. `RunConfig` must remain configuration data,
 not a holder for UI or execution state.
