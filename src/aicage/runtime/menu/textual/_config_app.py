@@ -187,8 +187,6 @@ class ConfigApp(
 
     @work(exclusive=True)
     async def _change_scope(self, scope: ConfigScope) -> None:
-        if scope == self._draft.scope:
-            return
         accepted = await self._push_view(
             ScopeChangeConfirmScreen(self._draft.scope, scope)
         )
