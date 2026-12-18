@@ -88,10 +88,16 @@ class ConfigAppTests(TestCase):
         ancestor = project.parent
         store = app._config_context.store
         with mock.patch.object(
-            store, "load_tree", side_effect=lambda path: ProjectConfig(
+            store,
+            "load_tree",
+            side_effect=lambda path: ProjectConfig(
                 path=str(path),
-                agents={"codex": AgentConfig(base="ubuntu")} if path == ancestor else {"other": AgentConfig()},
-            )
+                agents=(
+                    {"codex": AgentConfig(base="ubuntu")}
+                    if path == ancestor
+                    else {"other": AgentConfig()}
+                ),
+            ),
         ):
             overview = list(app.compose())[0]
         self.assertIsInstance(overview, Overview)

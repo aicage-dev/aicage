@@ -26,6 +26,8 @@ class _ScopeSelectionList(SelectionList[ConfigScopeChange]):
             return line
         segments = list(line)
         button = segments[1]
-        exists = self._scope_config_exists.get(self.get_option_at_index(index).value, False)
+        exists = self._scope_config_exists.get(
+            self.get_option_at_index(index).value, False
+        )
         segments[1] = Segment("✓" if exists else " ", button.style)
         return Strip(segments)

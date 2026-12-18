@@ -12,11 +12,26 @@ class RunConfigDraftTests(TestCase):
         path = Path("/project")
         for config, expected in (
             (ProjectConfig(path=str(path)), False),
-            (ProjectConfig(path=str(path), agents={"codex": AgentConfig(base="ubuntu")}), True),
-            (ProjectConfig(path=str(path), agents={"other": AgentConfig(base="ubuntu")}), False),
+            (
+                ProjectConfig(
+                    path=str(path), agents={"codex": AgentConfig(base="ubuntu")}
+                ),
+                True,
+            ),
+            (
+                ProjectConfig(
+                    path=str(path), agents={"other": AgentConfig(base="ubuntu")}
+                ),
+                False,
+            ),
         ):
             with self.subTest(config=config):
-                self.assertEqual(expected, _create_run_config_draft(path, "codex", config, None).active_config_exists)
+                self.assertEqual(
+                    expected,
+                    _create_run_config_draft(
+                        path, "codex", config, None
+                    ).active_config_exists,
+                )
 
     def test_create_run_config_draft_removes_inherited_extensions(self) -> None:
         path = Path("/test-tmp/project")

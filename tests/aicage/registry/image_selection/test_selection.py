@@ -133,7 +133,9 @@ class ImageSelectionTests(TestCase):
         )
         context.project_cfg.agents["codex"] = agent_cfg
         selection = select_agent_image("codex", context, mock.Mock())
-        self.assertEqual(f"{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}:codex-ubuntu", selection.image_ref)
+        self.assertEqual(
+            f"{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}:codex-ubuntu", selection.image_ref
+        )
 
     def test_select_agent_image_ignores_stale_extended_image_ref(self) -> None:
         context = build_context(
@@ -150,7 +152,9 @@ class ImageSelectionTests(TestCase):
         self.assertEqual(
             f"{IMAGE_REGISTRY}/{IMAGE_REPOSITORY}:codex-ubuntu", selection.image_ref
         )
-        self.assertEqual(f"{DEFAULT_EXTENDED_IMAGE_NAME}:codex-ubuntu-regctl", agent_cfg.image_ref)
+        self.assertEqual(
+            f"{DEFAULT_EXTENDED_IMAGE_NAME}:codex-ubuntu-regctl", agent_cfg.image_ref
+        )
 
     def test_select_agent_image_recalculates_extended_image_ref(self) -> None:
         context = build_context(

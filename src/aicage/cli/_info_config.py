@@ -32,7 +32,9 @@ def info_config(scope: ConfigScope) -> None:
     _print_effective_image_refs(store, project_path, scope)
 
 
-def _print_effective_image_refs(store: SettingsStore, directory: Path, scope: ConfigScope) -> None:
+def _print_effective_image_refs(
+    store: SettingsStore, directory: Path, scope: ConfigScope
+) -> None:
     config = load_effective_scope_config(store, directory, scope)
     if not config.agents:
         return
@@ -46,10 +48,14 @@ def _print_effective_image_refs(store: SettingsStore, directory: Path, scope: Co
             continue
         available = sorted(filter_bases(context, metadata))
         base = agent_cfg.base or resolve_default_base(available)
-        if base not in available or any(ext not in context.extensions for ext in agent_cfg.extensions):
+        if base not in available or any(
+            ext not in context.extensions for ext in agent_cfg.extensions
+        ):
             print(f"  {agent}: (base or extension unavailable)")
             continue
-        print(f"  {agent}: {resolve_image_ref(metadata, agent, base, agent_cfg.extensions, context)}")
+        print(
+            f"  {agent}: {resolve_image_ref(metadata, agent, base, agent_cfg.extensions, context)}"
+        )
 
 
 def _info_tree_configs(store: SettingsStore, directory: Path) -> None:

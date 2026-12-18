@@ -124,7 +124,9 @@ class OverviewSelectionTests(TestCase):
             ),
             selection.image_ref,
         )
-        self.assertEqual("aicage-extended:codex-ubuntu-zeta-alpha", draft.agent_cfg.image_ref)
+        self.assertEqual(
+            "aicage-extended:codex-ubuntu-zeta-alpha", draft.agent_cfg.image_ref
+        )
 
 
 def _extension(extension_id: str, dockerfile: bool = False) -> ExtensionMetadata:

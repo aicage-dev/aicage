@@ -33,19 +33,33 @@ class RuntimeConfigTests(TestCase):
     def test_load_effective_scope_config_includes_scope_inheritance(self) -> None:
         directory = Path("/work/project")
         store = mock.Mock(spec=SettingsStore)
-        store.load_global.return_value = ProjectConfig(path="/", agents={"codex": AgentConfig(base="global")})
+        store.load_global.return_value = ProjectConfig(
+            path="/", agents={"codex": AgentConfig(base="global")}
+        )
         store.load_tree.side_effect = lambda path: ProjectConfig(
-            path=str(path), agents={"codex": AgentConfig(base="tree")} if path == directory else {}
+            path=str(path),
+            agents={"codex": AgentConfig(base="tree")} if path == directory else {},
         )
         store.load_project.return_value = ProjectConfig(
             path=str(directory), agents={"codex": AgentConfig(base="project")}
         )
         self.assertEqual(
-            "global", load_effective_scope_config(store, directory, ConfigScope.GLOBAL).agents["codex"].base
+            "global",
+            load_effective_scope_config(store, directory, ConfigScope.GLOBAL)
+            .agents["codex"]
+            .base,
         )
-        self.assertEqual("tree", load_effective_scope_config(store, directory, ConfigScope.TREE).agents["codex"].base)
         self.assertEqual(
-            "project", load_effective_scope_config(store, directory, ConfigScope.PROJECT).agents["codex"].base
+            "tree",
+            load_effective_scope_config(store, directory, ConfigScope.TREE)
+            .agents["codex"]
+            .base,
+        )
+        self.assertEqual(
+            "project",
+            load_effective_scope_config(store, directory, ConfigScope.PROJECT)
+            .agents["codex"]
+            .base,
         )
 
     def test_configure_scope_saves_selected_ancestor_tree(self) -> None:
