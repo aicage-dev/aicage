@@ -27,6 +27,26 @@ from aicage.runtime.run_args import BindMountSpec, EnvVar
 
 
 class RuntimeConfigTests(TestCase):
+    def test_configure_inherited_config_uses_selected_path(self) -> None:
+        path = Path("/test-tmp/selected").resolve()
+        parsed = ParsedArgs(False, "", "codex", [], False, [], path=str(path))
+        interaction = mock.Mock()
+        with (
+            mock.patch("aicage.config.runtime_config.SettingsStore"),
+            mock.patch(
+                "aicage.config.runtime_config.load_bases",
+                return_value=self._get_bases(),
+            ),
+            mock.patch(
+                "aicage.config.runtime_config.load_agents",
+                return_value=self._get_agents(),
+            ),
+            mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
+            mock.patch("aicage.config.runtime_config._configure_scope") as configure,
+        ):
+            configure_inherited_config(ConfigScope.TREE, "codex", interaction, parsed)
+        self.assertEqual(path, configure.call_args.args[0].directory_path)
+
     def test_save_scope_config_saves_to_selected_scope(self) -> None:
         directory = Path("/workspace/project")
         config = ProjectConfig(path=str(directory))
@@ -38,29 +58,18 @@ class RuntimeConfigTests(TestCase):
             with self.subTest(scope=scope):
                 store = mock.Mock(spec=SettingsStore)
                 _save_scope_config(store, directory, scope, config)
-                self.assertEqual(
-                    [mock.call(*args)], getattr(store, method).call_args_list
-                )
+                self.assertEqual([mock.call(*args)], getattr(store, method).call_args_list)
                 self.assertEqual([getattr(mock.call, method)(*args)], store.mock_calls)
 
     def test_scope_config_inherits_parent_scopes(self) -> None:
         directory = Path("/workspace/project")
         store = mock.Mock()
-        store.load_global.return_value = ProjectConfig(
-            path="/", agents={"codex": AgentConfig(docker_args="--global")}
-        )
-        tree_configs = {
-            path: ProjectConfig(path=str(path))
-            for path in [*directory.parents, directory]
-        }
-        tree_configs[directory.parent].agents["codex"] = AgentConfig(
-            docker_args="--parent"
-        )
+        store.load_global.return_value = ProjectConfig(path="/", agents={"codex": AgentConfig(docker_args="--global")})
+        tree_configs = {path: ProjectConfig(path=str(path)) for path in [*directory.parents, directory]}
+        tree_configs[directory.parent].agents["codex"] = AgentConfig(docker_args="--parent")
         tree_configs[directory].agents["codex"] = AgentConfig(docker_args="--tree")
         store.load_tree.side_effect = tree_configs.__getitem__
-        project = ProjectConfig(
-            path=str(directory), agents={"codex": AgentConfig(docker_args="--project")}
-        )
+        project = ProjectConfig(path=str(directory), agents={"codex": AgentConfig(docker_args="--project")})
         store.load_project.return_value = project
 
         config, inherited = _scope_config(store, directory, ConfigScope.TREE)
@@ -69,9 +78,7 @@ class RuntimeConfigTests(TestCase):
 
         config, inherited = _scope_config(store, directory, ConfigScope.PROJECT)
         self.assertIs(config, project)
-        self.assertEqual(
-            "--global --parent --tree", inherited.agents["codex"].docker_args
-        )
+        self.assertEqual("--global --parent --tree", inherited.agents["codex"].docker_args)
 
     def test_load_run_config_resolves_file_backed_inherited_config(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -180,9 +187,7 @@ class RuntimeConfigTests(TestCase):
                         "aicage.config.runtime_config.resolve_docker_args",
                         return_value=([], []),
                     ),
-                    mock.patch(
-                        "aicage.config.runtime_config.load_extensions", return_value={}
-                    ),
+                    mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                     mock.patch(
                         "aicage.config.runtime_config.load_bases",
                         return_value=self._get_bases(),
@@ -192,7 +197,9 @@ class RuntimeConfigTests(TestCase):
                         return_value=self._get_agents(),
                     ),
                 ):
-                    run_config = load_run_config("codex", interaction)
+                    run_config = load_run_config(
+                        "codex", interaction, ParsedArgs(False, "", "codex", [], None, [], path=str(project_path))
+                    )
 
                 saved_config = store.load_project(project_path)
                 self.assertFalse(saved_config.agents["codex"].mounts.gitconfig)
@@ -211,9 +218,7 @@ class RuntimeConfigTests(TestCase):
         store.load_tree.return_value = ProjectConfig(path="/project", agents={})
         interaction = mock.Mock()
         with (
-            mock.patch(
-                "aicage.config.runtime_config.SettingsStore", return_value=store
-            ),
+            mock.patch("aicage.config.runtime_config.SettingsStore", return_value=store),
             mock.patch(
                 "aicage.config.runtime_config.load_bases",
                 return_value=self._get_bases(),
@@ -244,11 +249,10 @@ class RuntimeConfigTests(TestCase):
             shares=[],
             menu="none",
             scope=ConfigScope.GLOBAL,
+            path=".",
         )
 
-        def configure_run(
-            draft: RunConfigDraft, _context: object, _agent: str
-        ) -> object:
+        def configure_run(draft: RunConfigDraft, _context: object, _agent: str) -> object:
             self.assertEqual("", draft.agent_cfg.docker_args)
             self.assertIsNone(draft.agent_cfg.mounts.docker)
             return self._selection_result()
@@ -256,9 +260,7 @@ class RuntimeConfigTests(TestCase):
         interaction = mock.Mock()
         interaction.configure_run.side_effect = configure_run
         with (
-            mock.patch(
-                "aicage.config.runtime_config.SettingsStore", return_value=store
-            ),
+            mock.patch("aicage.config.runtime_config.SettingsStore", return_value=store),
             mock.patch(
                 "aicage.config.runtime_config.load_bases",
                 return_value=self._get_bases(),
@@ -279,18 +281,14 @@ class RuntimeConfigTests(TestCase):
             path=str(project_path),
             agents={"codex": AgentConfig(docker_args="--project")},
         )
-        global_config = ProjectConfig(
-            path="/", agents={"codex": AgentConfig(docker_args="--global")}
-        )
+        global_config = ProjectConfig(path="/", agents={"codex": AgentConfig(docker_args="--global")})
         store = mock.Mock()
         store.load_project.return_value = project_config
         store.load_global.return_value = global_config
         store.load_tree.return_value = ProjectConfig(path=str(project_path))
         interaction = mock.Mock()
 
-        def configure_run(
-            draft: RunConfigDraft, _context: object, _agent: str
-        ) -> object:
+        def configure_run(draft: RunConfigDraft, _context: object, _agent: str) -> object:
             if draft.scope == ConfigScope.PROJECT:
                 draft.pending_git_mounts.add("gitconfig")
                 return ConfigScopeChange(ConfigScope.GLOBAL)
@@ -300,12 +298,8 @@ class RuntimeConfigTests(TestCase):
         interaction.configure_run.side_effect = configure_run
 
         with (
-            mock.patch(
-                "aicage.config.runtime_config.SettingsStore", return_value=store
-            ),
-            mock.patch(
-                "aicage.config.runtime_config.Path.cwd", return_value=project_path
-            ),
+            mock.patch("aicage.config.runtime_config.SettingsStore", return_value=store),
+            mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
             mock.patch(
                 "aicage.config.runtime_config.load_bases",
                 return_value=self._get_bases(),
@@ -316,7 +310,9 @@ class RuntimeConfigTests(TestCase):
             ),
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
-            run_config = load_run_config("codex", interaction)
+            run_config = load_run_config(
+                "codex", interaction, ParsedArgs(False, "", "codex", [], None, [], path=str(project_path))
+            )
 
         self.assertIsNone(run_config)
         self.assertEqual(2, interaction.configure_run.call_count)
@@ -352,19 +348,13 @@ class RuntimeConfigTests(TestCase):
             ]
             env: list[EnvVar] = []
             with (
-                mock.patch(
-                    "aicage.config.runtime_config.SettingsStore", new=store_factory
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.Path.cwd", return_value=project_path
-                ),
+                mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
+                mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
                 mock.patch(
                     "aicage.config.runtime_config.resolve_docker_args",
                     return_value=(mounts, env),
                 ),
-                mock.patch(
-                    "aicage.config.runtime_config.load_extensions", return_value={}
-                ),
+                mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                 mock.patch(
                     "aicage.config.runtime_config.load_bases",
                     return_value=self._get_bases(),
@@ -374,7 +364,9 @@ class RuntimeConfigTests(TestCase):
                     return_value=self._get_agents(),
                 ),
             ):
-                run_config = load_run_config("codex", self._interaction())
+                run_config = load_run_config(
+                    "codex", self._interaction(), ParsedArgs(False, "", "codex", [], None, [], path=str(project_path))
+                )
 
         self.assertIsInstance(run_config, RunConfig)
         assert run_config is not None
@@ -387,9 +379,7 @@ class RuntimeConfigTests(TestCase):
             project_path = Path(tmp_dir).resolve() / "project"
             project_path.mkdir()
             projects_dir = Path(tmp_dir).resolve() / "configs"
-            projects_dir_patch = mock.patch(
-                "aicage.config.config_store.PROJECTS_DIR", projects_dir
-            )
+            projects_dir_patch = mock.patch("aicage.config.config_store.PROJECTS_DIR", projects_dir)
             projects_dir_patch.start()
             self.addCleanup(projects_dir_patch.stop)
 
@@ -415,21 +405,16 @@ class RuntimeConfigTests(TestCase):
                 menu="none",
                 git=False,
                 extensions=["cli"],
+                path=str(project_path),
             )
             with (
-                mock.patch(
-                    "aicage.config.runtime_config.SettingsStore", new=store_factory
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.Path.cwd", return_value=project_path
-                ),
+                mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
+                mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
                 mock.patch(
                     "aicage.config.runtime_config.resolve_docker_args",
                     return_value=([], []),
                 ),
-                mock.patch(
-                    "aicage.config.runtime_config.load_extensions", return_value={}
-                ),
+                mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                 mock.patch(
                     "aicage.config.runtime_config.load_bases",
                     return_value=self._get_bases(),
@@ -458,13 +443,9 @@ class RuntimeConfigTests(TestCase):
 
         assert run_config is not None
         self.assertEqual("--existing", run_config.project_docker_args)
-        self.assertFalse(
-            run_config.context.project_cfg.agents["codex"].mounts.gitconfig
-        )
+        self.assertFalse(run_config.context.project_cfg.agents["codex"].mounts.gitconfig)
         self.assertFalse(run_config.context.project_cfg.agents["codex"].mounts.gitroot)
-        self.assertEqual(
-            ["cli"], run_config.context.project_cfg.agents["codex"].extensions
-        )
+        self.assertEqual(["cli"], run_config.context.project_cfg.agents["codex"].extensions)
         self.assertIsNone(updated_cfg.agents["codex"].mounts.gitconfig)
         self.assertIsNone(updated_cfg.agents["codex"].mounts.gitroot)
         self.assertEqual("--existing", updated_cfg.agents["codex"].docker_args)
@@ -484,19 +465,13 @@ class RuntimeConfigTests(TestCase):
                 return SettingsStore()
 
             with (
-                mock.patch(
-                    "aicage.config.runtime_config.SettingsStore", new=store_factory
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.Path.cwd", return_value=project_path
-                ),
+                mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
+                mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
                 mock.patch(
                     "aicage.config.runtime_config.resolve_docker_args",
                     return_value=([], []),
                 ),
-                mock.patch(
-                    "aicage.config.runtime_config.load_extensions", return_value={}
-                ),
+                mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                 mock.patch(
                     "aicage.config.runtime_config.load_bases",
                     return_value=self._get_bases(),
@@ -506,7 +481,9 @@ class RuntimeConfigTests(TestCase):
                     return_value=self._get_agents(),
                 ),
             ):
-                run_config = load_run_config("codex", self._interaction())
+                run_config = load_run_config(
+                    "codex", self._interaction(), ParsedArgs(False, "", "codex", [], None, [], path=str(project_path))
+                )
 
         assert run_config is not None
         self.assertEqual("ubuntu", run_config.selection.base)
@@ -554,12 +531,8 @@ class RuntimeConfigTests(TestCase):
                 return self._selection_result()
 
             with (
-                mock.patch(
-                    "aicage.config.runtime_config.SettingsStore", new=store_factory
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.Path.cwd", return_value=project_path
-                ),
+                mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
+                mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
                 mock.patch(
                     "aicage.config.runtime_config.resolve_docker_args",
                     return_value=([], []),
@@ -580,6 +553,7 @@ class RuntimeConfigTests(TestCase):
                 load_run_config(
                     "codex",
                     self._interaction(side_effect=interaction_side_effect),
+                    ParsedArgs(False, "", "codex", [], None, [], path=str(project_path)),
                 )
 
             updated_cfg = store.load_project(project_path)
@@ -622,11 +596,10 @@ class RuntimeConfigTests(TestCase):
                     docker_socket=False,
                     shares=["data", "logs:ro"],
                     menu="none",
+                    path=".",
                 )
                 with (
-                    mock.patch(
-                        "aicage.config.runtime_config.SettingsStore", new=store_factory
-                    ),
+                    mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
                     mock.patch(
                         "aicage.config.runtime_config.Path.cwd",
                         return_value=project_path,
@@ -635,9 +608,7 @@ class RuntimeConfigTests(TestCase):
                         "aicage.config.runtime_config.resolve_docker_args",
                         return_value=([], []),
                     ),
-                    mock.patch(
-                        "aicage.config.runtime_config.load_extensions", return_value={}
-                    ),
+                    mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                     mock.patch(
                         "aicage.config.runtime_config.load_bases",
                         return_value=self._get_bases(),
@@ -698,11 +669,10 @@ class RuntimeConfigTests(TestCase):
                     docker_socket=False,
                     shares=["shared", "new"],
                     menu="none",
+                    path=str(project_path),
                 )
                 with (
-                    mock.patch(
-                        "aicage.config.runtime_config.SettingsStore", new=store_factory
-                    ),
+                    mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
                     mock.patch(
                         "aicage.config.runtime_config.Path.cwd",
                         return_value=project_path,
@@ -711,9 +681,7 @@ class RuntimeConfigTests(TestCase):
                         "aicage.config.runtime_config.resolve_docker_args",
                         return_value=([], []),
                     ),
-                    mock.patch(
-                        "aicage.config.runtime_config.load_extensions", return_value={}
-                    ),
+                    mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                     mock.patch(
                         "aicage.config.runtime_config.load_bases",
                         return_value=self._get_bases(),
@@ -779,6 +747,7 @@ class RuntimeConfigTests(TestCase):
                 agent_args=[],
                 docker_socket=True,
                 shares=["logs"],
+                path=".",
             )
 
             def interaction_side_effect(
@@ -799,19 +768,13 @@ class RuntimeConfigTests(TestCase):
                 )
 
             with (
-                mock.patch(
-                    "aicage.config.runtime_config.SettingsStore", new=store_factory
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.Path.cwd", return_value=project_path
-                ),
+                mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
+                mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
                 mock.patch(
                     "aicage.config.runtime_config.resolve_docker_args",
                     return_value=([], []),
                 ),
-                mock.patch(
-                    "aicage.config.runtime_config.load_extensions", return_value={}
-                ),
+                mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                 mock.patch(
                     "aicage.config.runtime_config.load_bases",
                     return_value=self._get_bases(),
@@ -849,6 +812,7 @@ class RuntimeConfigTests(TestCase):
                 docker_socket=False,
                 shares=[],
                 menu="none",
+                path=".",
             )
             call_order: list[str] = []
 
@@ -856,28 +820,20 @@ class RuntimeConfigTests(TestCase):
                 call_order.append("configure")
                 return self._selection_result()
 
-            def resolve_docker_args_side_effect(
-                *_args: object, **_kwargs: object
-            ) -> tuple[list[object], list[object]]:
+            def resolve_docker_args_side_effect(*_args: object, **_kwargs: object) -> tuple[list[object], list[object]]:
                 call_order.append("resolve")
                 return [], []
 
             interaction = self._interaction()
             interaction.configure_run.side_effect = configure_run_side_effect
             with (
-                mock.patch(
-                    "aicage.config.runtime_config.SettingsStore", new=store_factory
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.Path.cwd", return_value=project_path
-                ),
+                mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
+                mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
                 mock.patch(
                     "aicage.config.runtime_config.resolve_docker_args",
                     side_effect=resolve_docker_args_side_effect,
                 ),
-                mock.patch(
-                    "aicage.config.runtime_config.load_extensions", return_value={}
-                ),
+                mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                 mock.patch(
                     "aicage.config.runtime_config.load_bases",
                     return_value=self._get_bases(),
@@ -909,18 +865,13 @@ class RuntimeConfigTests(TestCase):
                 docker_socket=False,
                 shares=[],
                 menu="ui",
+                path=".",
             )
             interaction = self._interaction()
             with (
-                mock.patch(
-                    "aicage.config.runtime_config.SettingsStore", new=store_factory
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.Path.cwd", return_value=project_path
-                ),
-                mock.patch(
-                    "aicage.config.runtime_config.load_extensions", return_value={}
-                ),
+                mock.patch("aicage.config.runtime_config.SettingsStore", new=store_factory),
+                mock.patch("aicage.config.runtime_config.Path.cwd", return_value=project_path),
+                mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
                 mock.patch(
                     "aicage.config.runtime_config.load_bases",
                     return_value=self._get_bases(),
@@ -934,10 +885,7 @@ class RuntimeConfigTests(TestCase):
                     load_run_config("config", interaction, parsed)
 
         self.assertEqual(
-            (
-                "Unknown agent 'config'. Use '--config' for config commands. "
-                "Available agents: codex."
-            ),
+            ("Unknown agent 'config'. Use '--config' for config commands. Available agents: codex."),
             str(raised.exception),
         )
         interaction.configure_run.assert_not_called()
