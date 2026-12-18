@@ -14,6 +14,8 @@ from aicage.config.project_config import AgentConfig, ProjectConfig, _AgentMount
 from aicage.config.run_config_draft import RunConfigDraft
 from aicage.config.runtime_config import (
     RunConfig,
+    _ConfigScopeContext,
+    _configure_scope,
     _save_scope_config,
     _scope_config,
     configure_inherited_config,
@@ -79,6 +81,29 @@ class RuntimeConfigTests(TestCase):
             .agents["codex"]
             .base,
         )
+
+    def test_configure_scope_saves_selected_ancestor_tree(self) -> None:
+        project = Path("/work/team/project")
+        ancestor = project.parent
+        store = mock.Mock(spec=SettingsStore)
+        store.load_project.side_effect = lambda path: ProjectConfig(path=str(path))
+        store.load_global.return_value = ProjectConfig(path="/")
+        store.load_tree.side_effect = lambda path: ProjectConfig(path=str(path))
+        interaction = mock.Mock()
+        interaction.configure_run.side_effect = [
+            ConfigScopeChange(ConfigScope.TREE, ancestor),
+            self._selection_result(),
+        ]
+        context = _ConfigScopeContext(store, project, "codex", interaction, {}, {}, {})
+
+        parsed = ParsedArgs(False, "", "codex", [], None, [], path=str(project))
+        _configure_scope(context, ConfigScope.GLOBAL, parsed)
+        self.assertTrue(all(call.args[0].parsed is parsed for call in interaction.configure_run.call_args_list))
+
+        self.assertEqual(ancestor, store.save_tree.call_args.args[0])
+        draft = interaction.configure_run.call_args.args[0]
+        self.assertEqual(project, draft.original_project_path)
+        self.assertEqual(ancestor, draft.project_path)
 
     def test_save_scope_config_saves_to_selected_scope(self) -> None:
         directory = Path("/workspace/project")

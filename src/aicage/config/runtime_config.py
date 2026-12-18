@@ -104,6 +104,7 @@ def load_run_config(
             ),
             result.scope,
             parsed,
+            directory_path=result.directory_path,
         )
         return None
     context.project_cfg = load_effective_project_config(
@@ -165,23 +166,29 @@ def _configure_scope(
     scope_context: _ConfigScopeContext,
     scope: ConfigScope,
     parsed: ParsedArgs,
+    directory_path: Path | None = None,
 ) -> None:
+    target = ConfigScopeChange(scope, directory_path)
     while True:
+        target_directory = scope_context.directory_path
+        if target.scope == ConfigScope.TREE and target.directory_path is not None:
+            target_directory = target.directory_path
         config, inherited = _scope_config(
-            scope_context.store, scope_context.directory_path, scope
+            scope_context.store, target_directory, target.scope
         )
         draft = _create_run_config_draft(
-            scope_context.directory_path,
+            target_directory,
             scope_context.agent,
             config,
             parsed,
             inherited,
         )
-        draft.scope = scope
+        draft.scope = target.scope
+        draft.original_project_path = scope_context.directory_path
         context = ConfigContext(
             store=scope_context.store,
             project_cfg=merge_project_configs(
-                [inherited, config], scope_context.directory_path
+                [inherited, config], target_directory
             ),
             agents=scope_context.agents,
             bases=scope_context.bases,
@@ -193,12 +200,12 @@ def _configure_scope(
         if not isinstance(result, ConfigScopeChange):
             _save_scope_config(
                 scope_context.store,
-                scope_context.directory_path,
-                scope,
+                target_directory,
+                target.scope,
                 draft.project_cfg,
             )
             return
-        scope = result.scope
+        target = result
 
 
 def _scope_config(
