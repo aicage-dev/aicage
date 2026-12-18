@@ -91,6 +91,17 @@ Screen {
     margin-bottom: 1;
 }
 
+#scope_overview_list > .selection-list--button,
+#scope_overview_list > .selection-list--button-highlighted {
+    color: $text-muted;
+}
+
+#scope_overview_list > .selection-list--button-selected,
+#scope_overview_list > .selection-list--button-selected-highlighted {
+    color: $background;
+    background: $success;
+}
+
 .scope_banner {
     width: 100%;
     height: auto;
