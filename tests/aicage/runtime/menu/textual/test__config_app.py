@@ -34,14 +34,19 @@ class ConfigAppTests(TestCase):
             draft = _create_run_config_draft(
                 path,
                 "codex",
-                ProjectConfig(path=str(path), agents={"codex": AgentConfig(shares=[share])}),
+                ProjectConfig(
+                    path=str(path), agents={"codex": AgentConfig(shares=[share])}
+                ),
                 None,
-                ProjectConfig(path=str(path), agents={"codex": AgentConfig(shares=[share])}),
+                ProjectConfig(
+                    path=str(path), agents={"codex": AgentConfig(shares=[share])}
+                ),
             )
             app = _config_app.ConfigApp(draft, _build_context(), ExecutionReporter())
 
             self.assertEqual(
-                [CustomShareValue(share, inherited=True)], app._initial_state().custom_shares
+                [CustomShareValue(share, inherited=True)],
+                app._initial_state().custom_shares,
             )
 
     def test_init_ignores_cli_mount_preferences(self) -> None:
