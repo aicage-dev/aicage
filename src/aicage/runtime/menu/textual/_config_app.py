@@ -90,7 +90,6 @@ class ConfigApp(
             str(project_path),
             self._state,
             self._draft.scope,
-            self._draft.scope_config_exists,
         )
         overview.configure_scope_paths(
             [
@@ -458,9 +457,7 @@ class ConfigApp(
         }
 
     def _mark_new_config_auto_mounts_pending(self) -> None:
-        if not self._uses_host_access_screen() or self._draft.scope_config_exists.get(
-            self._draft.scope, True
-        ):
+        if not self._uses_host_access_screen() or self._draft.active_config_exists:
             return
         self._draft.pending_git_mounts.update(
             key
