@@ -94,15 +94,13 @@ class ConfigApp(
         overview.configure_scope_paths(
             [
                 path for path in reversed(project_path.parents)
-                if store.load_tree(path).agents.get(agent, AgentConfig()).to_mapping()
+                if agent in store.load_tree(path).agents
             ],
             self._draft.project_path if self._draft.scope == ConfigScope.TREE else None,
             {
-                ConfigScope.GLOBAL: bool(store.load_global().agents.get(agent, AgentConfig()).to_mapping()),
-                ConfigScope.TREE: bool(store.load_tree(project_path).agents.get(agent, AgentConfig()).to_mapping()),
-                ConfigScope.PROJECT: bool(
-                    store.load_project(project_path).agents.get(agent, AgentConfig()).to_mapping()
-                ),
+                ConfigScope.GLOBAL: agent in store.load_global().agents,
+                ConfigScope.TREE: agent in store.load_tree(project_path).agents,
+                ConfigScope.PROJECT: agent in store.load_project(project_path).agents,
             },
         )
         yield overview

@@ -109,7 +109,7 @@ def _create_run_config_draft(
 ) -> RunConfigDraft:
     inherited_cfg = inherited_project_cfg or ProjectConfig(path=project_cfg.path)
     local_agent_cfg = project_cfg.agents.get(agent)
-    active_config_exists = local_agent_cfg is not None and bool(local_agent_cfg.to_mapping())
+    active_config_exists = local_agent_cfg is not None
     if local_agent_cfg is not None:
         inherited_agent_cfg = inherited_cfg.agents.get(agent, AgentConfig())
         local_agent_cfg.shares = _without_inherited(
