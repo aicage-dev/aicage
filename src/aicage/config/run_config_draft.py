@@ -11,6 +11,7 @@ from aicage.runtime.mounts.shares import merge_share_values
 @dataclass
 class RunConfigDraft:
     project_path: Path
+    original_project_path: Path
     agent: str
     project_cfg: ProjectConfig
     inherited_project_cfg: ProjectConfig
@@ -115,6 +116,7 @@ def _create_run_config_draft(
     ).agents.get(agent, AgentConfig())
     return RunConfigDraft(
         project_path=project_path,
+        original_project_path=project_path,
         agent=agent,
         project_cfg=project_cfg,
         inherited_project_cfg=inherited_cfg,
