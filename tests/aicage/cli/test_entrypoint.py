@@ -21,9 +21,7 @@ from aicage.registry.image_selection.models import ImageSelection
 from aicage.runtime.run_args import DockerRunArgs
 
 
-def _build_run_args(
-    image_ref: str, merged_docker_args: str, agent_args: list[str]
-) -> DockerRunArgs:
+def _build_run_args(image_ref: str, merged_docker_args: str, agent_args: list[str]) -> DockerRunArgs:
     return DockerRunArgs(
         image_ref=image_ref,
         merged_docker_args=merged_docker_args,
@@ -35,6 +33,7 @@ def _build_run_config(project_path: Path, image_ref: str) -> RunConfig:
     bases, agents = _build_agents_and_bases()
     return RunConfig(
         project_path=project_path,
+        working_directory=project_path,
         agent="codex",
         context=ConfigContext(
             store=mock.Mock(),
@@ -55,9 +54,7 @@ def _build_run_config(project_path: Path, image_ref: str) -> RunConfig:
     )
 
 
-def _build_agents_and_bases() -> (
-    tuple[dict[str, BaseMetadata], dict[str, AgentMetadata]]
-):
+def _build_agents_and_bases() -> tuple[dict[str, BaseMetadata], dict[str, AgentMetadata]]:
     bases = {
         "alpine": BaseMetadata(
             from_image="alpine:latest",
@@ -107,39 +104,35 @@ class EntrypointTests(TestCase):
         with (
             mock.patch(
                 "aicage.cli.entrypoint.parse_cli",
-                return_value=ConfigInfoArgs(scope=ConfigScope.PROJECT),
+                return_value=ConfigInfoArgs(scope=ConfigScope.PROJECT, path="."),
             ),
             mock.patch("aicage.cli.entrypoint.info_config") as info_mock,
             mock.patch("aicage.cli.entrypoint.load_run_config") as load_mock,
             mock.patch("aicage.cli.entrypoint.maybe_prompt_update") as update_mock,
-            mock.patch(
-                "aicage.cli.entrypoint.create_runtime_interaction"
-            ) as create_interaction_mock,
+            mock.patch("aicage.cli.entrypoint.create_runtime_interaction") as create_interaction_mock,
         ):
             exit_code = main([])
 
         self.assertEqual(0, exit_code)
         create_interaction_mock.assert_not_called()
         update_mock.assert_not_called()
-        info_mock.assert_called_once_with(ConfigScope.PROJECT)
+        info_mock.assert_called_once_with(ConfigScope.PROJECT, ".")
         load_mock.assert_not_called()
 
     def test_main_config_info_global(self) -> None:
         with (
             mock.patch(
                 "aicage.cli.entrypoint.parse_cli",
-                return_value=ConfigInfoArgs(scope=ConfigScope.GLOBAL),
+                return_value=ConfigInfoArgs(scope=ConfigScope.GLOBAL, path="."),
             ),
             mock.patch("aicage.cli.entrypoint.info_config") as info_mock,
             mock.patch("aicage.cli.entrypoint.maybe_prompt_update") as update_mock,
-            mock.patch(
-                "aicage.cli.entrypoint.create_runtime_interaction"
-            ) as interaction_mock,
+            mock.patch("aicage.cli.entrypoint.create_runtime_interaction") as interaction_mock,
         ):
             exit_code = main([])
 
         self.assertEqual(0, exit_code)
-        info_mock.assert_called_once_with(ConfigScope.GLOBAL)
+        info_mock.assert_called_once_with(ConfigScope.GLOBAL, ".")
         update_mock.assert_not_called()
         interaction_mock.assert_not_called()
 
@@ -150,16 +143,14 @@ class EntrypointTests(TestCase):
         with (
             mock.patch(
                 "aicage.cli.entrypoint.parse_cli",
-                return_value=ParsedArgs(False, "", "codex", [], False, [], "ui"),
+                return_value=ParsedArgs(False, "", "codex", [], False, [], menu="ui", path="."),
             ),
             mock.patch("aicage.cli.entrypoint.maybe_prompt_update", return_value=False),
             mock.patch(
                 "aicage.cli.entrypoint.create_runtime_interaction",
                 return_value=interaction,
             ) as create_interaction_mock,
-            mock.patch(
-                "aicage.cli.entrypoint.load_run_config", return_value=run_config
-            ),
+            mock.patch("aicage.cli.entrypoint.load_run_config", return_value=run_config),
             mock.patch(
                 "aicage.cli.entrypoint.prepare_run_args",
                 return_value=nullcontext(_build_run_args("repo:tag", "", [])),
@@ -198,16 +189,14 @@ class EntrypointTests(TestCase):
         with (
             mock.patch(
                 "aicage.cli.entrypoint.parse_cli",
-                return_value=ParsedArgs(False, "", "codex", [], False, [], "ui"),
+                return_value=ParsedArgs(False, "", "codex", [], False, [], menu="ui", path="."),
             ),
             mock.patch("aicage.cli.entrypoint.maybe_prompt_update", return_value=False),
             mock.patch(
                 "aicage.cli.entrypoint.create_runtime_interaction",
                 return_value=interaction,
             ),
-            mock.patch(
-                "aicage.cli.entrypoint.load_run_config", return_value=run_config
-            ),
+            mock.patch("aicage.cli.entrypoint.load_run_config", return_value=run_config),
             mock.patch(
                 "aicage.cli.entrypoint.plan_credentials",
                 side_effect=plan_credentials,
@@ -230,43 +219,32 @@ class EntrypointTests(TestCase):
             exit_code = main(["codex"])
 
         self.assertEqual(0, exit_code)
-        self.assertEqual(
-            ["plan", "credential image", "credentials", "target image"], calls
-        )
+        self.assertEqual(["plan", "credential image", "credentials", "target image"], calls)
 
     def test_main_config_remove_with_agent(self) -> None:
         with (
             mock.patch(
                 "aicage.cli.entrypoint.parse_cli",
-                return_value=ConfigRemoveArgs("codex", ConfigScope.PROJECT),
+                return_value=ConfigRemoveArgs("codex", ConfigScope.PROJECT, path="."),
             ),
             mock.patch("aicage.cli.entrypoint.remove_agent_config") as remove_mock,
             mock.patch("aicage.cli.entrypoint.load_run_config") as load_mock,
             mock.patch("aicage.cli.entrypoint.maybe_prompt_update") as update_mock,
-            mock.patch(
-                "aicage.cli.entrypoint.create_runtime_interaction"
-            ) as create_interaction_mock,
+            mock.patch("aicage.cli.entrypoint.create_runtime_interaction") as create_interaction_mock,
         ):
             exit_code = main([])
 
         self.assertEqual(0, exit_code)
         create_interaction_mock.assert_not_called()
         update_mock.assert_not_called()
-        remove_mock.assert_called_once_with("codex", ConfigScope.PROJECT)
+        remove_mock.assert_called_once_with("codex", ConfigScope.PROJECT, ".")
         load_mock.assert_not_called()
 
     def test_main_config_global_passes_parsed_values_without_running_image_setup(
         self,
     ) -> None:
         parsed = ConfigUpdateArgs(
-            False,
-            "-e GLOBAL_VAR=0",
-            "codex",
-            [],
-            False,
-            [],
-            "none",
-            scope=ConfigScope.GLOBAL,
+            False, "-e GLOBAL_VAR=0", "codex", [], False, [], menu="none", scope=ConfigScope.GLOBAL, path="."
         )
         interaction = mock.Mock()
         with (
@@ -276,9 +254,7 @@ class EntrypointTests(TestCase):
                 "aicage.cli.entrypoint.create_runtime_interaction",
                 return_value=interaction,
             ),
-            mock.patch(
-                "aicage.cli.entrypoint.configure_inherited_config"
-            ) as configure_mock,
+            mock.patch("aicage.cli.entrypoint.configure_inherited_config") as configure_mock,
             mock.patch("aicage.cli.entrypoint.prepare_image") as prepare_image_mock,
         ):
             exit_code = main([])
@@ -303,20 +279,14 @@ class EntrypointTests(TestCase):
             with (
                 mock.patch(
                     "aicage.cli.entrypoint.parse_cli",
-                    return_value=ParsedArgs(
-                        False, "--cli", "codex", ["--flag"], False, [], "ui"
-                    ),
+                    return_value=ParsedArgs(False, "--cli", "codex", ["--flag"], False, [], menu="ui", path="."),
                 ),
-                mock.patch(
-                    "aicage.cli.entrypoint.maybe_prompt_update", return_value=False
-                ),
+                mock.patch("aicage.cli.entrypoint.maybe_prompt_update", return_value=False),
                 mock.patch(
                     "aicage.cli.entrypoint.create_runtime_interaction",
                     return_value=interaction,
                 ),
-                mock.patch(
-                    "aicage.cli.entrypoint.load_run_config", return_value=run_config
-                ),
+                mock.patch("aicage.cli.entrypoint.load_run_config", return_value=run_config),
                 mock.patch(
                     "aicage.cli.entrypoint.prepare_run_args",
                     return_value=nullcontext(run_args),
@@ -346,20 +316,14 @@ class EntrypointTests(TestCase):
             with (
                 mock.patch(
                     "aicage.cli.entrypoint.parse_cli",
-                    return_value=ParsedArgs(
-                        False, "--cli", "codex", ["--flag"], False, [], "ui"
-                    ),
+                    return_value=ParsedArgs(False, "--cli", "codex", ["--flag"], False, [], menu="ui", path="."),
                 ),
-                mock.patch(
-                    "aicage.cli.entrypoint.maybe_prompt_update", return_value=False
-                ),
+                mock.patch("aicage.cli.entrypoint.maybe_prompt_update", return_value=False),
                 mock.patch(
                     "aicage.cli.entrypoint.create_runtime_interaction",
                     return_value=interaction,
                 ),
-                mock.patch(
-                    "aicage.cli.entrypoint.load_run_config", return_value=run_config
-                ),
+                mock.patch("aicage.cli.entrypoint.load_run_config", return_value=run_config),
                 mock.patch(
                     "aicage.cli.entrypoint.prepare_run_args",
                     return_value=nullcontext(run_args),
@@ -377,9 +341,7 @@ class EntrypointTests(TestCase):
         with (
             mock.patch(
                 "aicage.cli.entrypoint.parse_cli",
-                return_value=ParsedArgs(
-                    False, "--cli", "codex", ["--flag"], False, [], "ui"
-                ),
+                return_value=ParsedArgs(False, "--cli", "codex", ["--flag"], False, [], menu="ui", path="."),
             ),
             mock.patch("aicage.cli.entrypoint.get_logger", return_value=logger),
             mock.patch("aicage.cli.entrypoint.maybe_prompt_update", return_value=False),
@@ -400,30 +362,22 @@ class EntrypointTests(TestCase):
             "[aicage] More details in log: ",
             stderr.getvalue(),
         )
-        logger.exception.assert_called_once_with(
-            "Unhandled exception during CLI execution"
-        )
+        logger.exception.assert_called_once_with("Unhandled exception during CLI execution")
 
     def test_main_handles_unexpected_exception_without_message(self) -> None:
         logger = mock.Mock()
         with (
             mock.patch(
                 "aicage.cli.entrypoint.parse_cli",
-                return_value=ParsedArgs(
-                    False, "--cli", "codex", ["--flag"], False, [], "ui"
-                ),
+                return_value=ParsedArgs(False, "--cli", "codex", ["--flag"], False, [], menu="ui", path="."),
             ),
             mock.patch("aicage.cli.entrypoint.get_logger", return_value=logger),
             mock.patch("aicage.cli.entrypoint.maybe_prompt_update", return_value=False),
-            mock.patch(
-                "aicage.cli.entrypoint.load_run_config", side_effect=RuntimeError()
-            ),
+            mock.patch("aicage.cli.entrypoint.load_run_config", side_effect=RuntimeError()),
             mock.patch("sys.stderr", new_callable=io.StringIO) as stderr,
         ):
             exit_code = main([])
 
         self.assertEqual(1, exit_code)
         self.assertIn("[aicage] RuntimeError", stderr.getvalue())
-        logger.exception.assert_called_once_with(
-            "Unhandled exception during CLI execution"
-        )
+        logger.exception.assert_called_once_with("Unhandled exception during CLI execution")

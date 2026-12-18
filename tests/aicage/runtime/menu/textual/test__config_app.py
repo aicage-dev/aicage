@@ -34,13 +34,9 @@ class ConfigAppTests(TestCase):
             draft = _create_run_config_draft(
                 path,
                 "codex",
-                ProjectConfig(
-                    path=str(path), agents={"codex": AgentConfig(shares=[share])}
-                ),
+                ProjectConfig(path=str(path), agents={"codex": AgentConfig(shares=[share])}),
                 None,
-                ProjectConfig(
-                    path=str(path), agents={"codex": AgentConfig(shares=[share])}
-                ),
+                ProjectConfig(path=str(path), agents={"codex": AgentConfig(shares=[share])}),
             )
             app = _config_app.ConfigApp(draft, _build_context(), ExecutionReporter())
 
@@ -60,7 +56,7 @@ class ConfigAppTests(TestCase):
     def test_init_ignores_cli_credential_preferences(self) -> None:
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, [], ssh=False, gpg=True),
+            ParsedArgs(False, "", "codex", [], False, [], ssh=False, gpg=True, path="."),
             project_path=Path.cwd(),
         )
         app = _config_app.ConfigApp(draft, _build_context(), ExecutionReporter())
@@ -107,9 +103,7 @@ class ConfigAppTests(TestCase):
         app = _build_app(scope=ConfigScope.GLOBAL)
 
         app.on_overview_host_access_changed(
-            Overview.HostAccessChanged(
-                BuiltInShareSource.GIT_SUPPORT, "gitconfig", True
-            )
+            Overview.HostAccessChanged(BuiltInShareSource.GIT_SUPPORT, "gitconfig", True)
         )
 
         self.assertTrue(app._draft.agent_cfg.mounts.gitconfig)
@@ -120,9 +114,7 @@ class ConfigAppTests(TestCase):
         app._draft.agent_cfg.mounts.gitconfig = False
 
         app.on_overview_host_access_changed(
-            Overview.HostAccessChanged(
-                BuiltInShareSource.GIT_SUPPORT, "gitconfig", None
-            )
+            Overview.HostAccessChanged(BuiltInShareSource.GIT_SUPPORT, "gitconfig", None)
         )
 
         self.assertIsNone(app._draft.agent_cfg.mounts.gitconfig)
@@ -301,24 +293,16 @@ class ConfigAppTests(TestCase):
         app = _build_app()
 
         with mock.patch.object(app, "_edit_section") as edit_mock:
-            app.on_overview_edit_section_requested(
-                Overview.EditSectionRequested("base")
-            )
+            app.on_overview_edit_section_requested(Overview.EditSectionRequested("base"))
 
         edit_mock.assert_called_once_with("base")
 
     @staticmethod
-    def test_on_overview_edit_custom_share_requested_opens_custom_share_editor() -> (
-        None
-    ):
-        app = _build_app(
-            agent_cfg=AgentConfig(base="ubuntu", shares=["/test-tmp/project/logs"])
-        )
+    def test_on_overview_edit_custom_share_requested_opens_custom_share_editor() -> None:
+        app = _build_app(agent_cfg=AgentConfig(base="ubuntu", shares=["/test-tmp/project/logs"]))
 
         with mock.patch.object(app, "_edit_custom_share") as edit_mock:
-            app.on_overview_edit_custom_share_requested(
-                Overview.EditCustomShareRequested("/test-tmp/project/logs")
-            )
+            app.on_overview_edit_custom_share_requested(Overview.EditCustomShareRequested("/test-tmp/project/logs"))
 
         edit_mock.assert_called_once_with("/test-tmp/project/logs")
 
@@ -327,9 +311,7 @@ class ConfigAppTests(TestCase):
         app = _build_app()
 
         with mock.patch.object(app, "_change_scope") as change_scope_mock:
-            app.on_overview_scope_change_requested(
-                Overview.ScopeChangeRequested(ConfigScope.GLOBAL)
-            )
+            app.on_overview_scope_change_requested(Overview.ScopeChangeRequested(ConfigScope.GLOBAL))
 
         change_scope_mock.assert_called_once_with(ConfigScope.GLOBAL)
 
@@ -337,9 +319,7 @@ class ConfigAppTests(TestCase):
         app = _build_app()
 
         with (
-            mock.patch.object(
-                app, "_push_view", new=mock.AsyncMock(return_value=True)
-            ) as prompt,
+            mock.patch.object(app, "_push_view", new=mock.AsyncMock(return_value=True)) as prompt,
             mock.patch.object(app, "_finish") as finish,
         ):
             _call_work_async(app, "_change_scope", ConfigScope.GLOBAL)
@@ -413,9 +393,7 @@ class ConfigAppTests(TestCase):
             CustomShareValue("/test-tmp/project/logs"),
             CustomShareValue("/test-tmp/project/data"),
         ]
-        overview.current_host_options.return_value = [
-            DockerOptionValue("docker", "Docker socket", None, None, True)
-        ]
+        overview.current_host_options.return_value = [DockerOptionValue("docker", "Docker socket", None, None, True)]
 
         with (
             mock.patch.object(app, "_overview", return_value=overview),
@@ -424,11 +402,7 @@ class ConfigAppTests(TestCase):
                 "_push_view",
                 new=mock.AsyncMock(
                     return_value=HostAccessConfirmValues(
-                        docker_options=[
-                            DockerOptionValue(
-                                "docker", "Docker socket", None, None, True
-                            )
-                        ],
+                        docker_options=[DockerOptionValue("docker", "Docker socket", None, None, True)],
                         git_shares=[built_in_share],
                         credential_shares=[],
                         extension_shares=[],
@@ -491,9 +465,7 @@ class ConfigAppTests(TestCase):
         overview = mock.Mock()
         overview.current_built_in_shares.return_value = []
         overview.current_custom_shares.return_value = []
-        overview.current_host_options.return_value = [
-            DockerOptionValue("docker", "Docker socket", None, None, True)
-        ]
+        overview.current_host_options.return_value = [DockerOptionValue("docker", "Docker socket", None, None, True)]
 
         with (
             mock.patch.object(app, "_overview", return_value=overview),
@@ -502,11 +474,7 @@ class ConfigAppTests(TestCase):
                 "_push_view",
                 new=mock.AsyncMock(
                     return_value=HostAccessConfirmValues(
-                        docker_options=[
-                            DockerOptionValue(
-                                "docker", "Docker socket", None, None, False
-                            )
-                        ],
+                        docker_options=[DockerOptionValue("docker", "Docker socket", None, None, False)],
                         git_shares=[],
                         credential_shares=[],
                         extension_shares=[],
@@ -534,9 +502,7 @@ class ConfigAppTests(TestCase):
         overview = mock.Mock()
         overview.current_built_in_shares.return_value = [built_in_share]
         overview.current_custom_shares.return_value = []
-        overview.current_host_options.return_value = [
-            DockerOptionValue("docker", "Docker socket", None, None, False)
-        ]
+        overview.current_host_options.return_value = [DockerOptionValue("docker", "Docker socket", None, None, False)]
 
         with (
             mock.patch.object(app, "_overview", return_value=overview),
@@ -564,9 +530,7 @@ class ConfigAppTests(TestCase):
         overview = mock.Mock()
         overview.current_built_in_shares.return_value = [extension_share]
         overview.current_custom_shares.return_value = []
-        overview.current_host_options.return_value = [
-            DockerOptionValue("docker", "Docker socket", None, None, False)
-        ]
+        overview.current_host_options.return_value = [DockerOptionValue("docker", "Docker socket", None, None, False)]
 
         with (
             mock.patch.object(app, "_overview", return_value=overview),
@@ -590,25 +554,19 @@ class ConfigAppTests(TestCase):
             mock.patch.object(
                 app,
                 "_push_view",
-                new=mock.AsyncMock(
-                    return_value=ShareEditorResult("/test-tmp/project/logs", True)
-                ),
+                new=mock.AsyncMock(return_value=ShareEditorResult("/test-tmp/project/logs", True)),
             ),
             mock.patch.object(app, "_apply_shell_width") as apply_shell_width_mock,
             mock.patch.object(app, "_refresh_sections") as refresh_mock,
         ):
             _call_work_async(app, "_edit_custom_share", "/test-tmp/project/logs")
 
-        self.assertEqual(
-            [CustomShareValue("/test-tmp/project/data")], app._state.custom_shares
-        )
+        self.assertEqual([CustomShareValue("/test-tmp/project/data")], app._state.custom_shares)
         apply_shell_width_mock.assert_called_once_with()
         refresh_mock.assert_called_once_with()
 
     def test_edit_custom_share_replaces_share(self) -> None:
-        app = _build_app(
-            agent_cfg=AgentConfig(base="ubuntu", shares=["/test-tmp/project/logs"])
-        )
+        app = _build_app(agent_cfg=AgentConfig(base="ubuntu", shares=["/test-tmp/project/logs"]))
 
         with (
             mock.patch.object(
@@ -637,9 +595,7 @@ class ConfigAppTests(TestCase):
         with (
             mock.patch.object(app, "_overview", return_value=overview),
             mock.patch.object(app, "_focus_last_section") as focus_last_section_mock,
-            mock.patch.object(
-                app, "push_screen_wait", new=mock.AsyncMock(return_value=None)
-            ),
+            mock.patch.object(app, "push_screen_wait", new=mock.AsyncMock(return_value=None)),
         ):
             asyncio.run(app._push_view(mock.Mock()))
 
@@ -731,7 +687,7 @@ def _build_app(
     ):
         draft = _build_draft(
             agent_cfg or AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, [], git=git),
+            ParsedArgs(False, "", "codex", [], False, [], git=git, path="."),
             project_path=Path.cwd(),
         )
         config_scope = ConfigScope(scope)

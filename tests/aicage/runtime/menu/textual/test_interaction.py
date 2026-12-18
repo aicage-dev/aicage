@@ -16,12 +16,10 @@ from .._test_support import _build_application_container, _build_context, _build
 
 class ConfigureRunTests(TestCase):
     def test_configure_run(self) -> None:
-        resolved = interaction.TextualInteraction(
-            _build_application_container(ExecutionReporter())
-        )
+        resolved = interaction.TextualInteraction(_build_application_container(ExecutionReporter()))
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, [], menu="ui"),
+            ParsedArgs(False, "", "codex", [], False, [], menu="ui", path="."),
         )
         selection = mock.Mock()
         selection.base = "ubuntu"
@@ -46,9 +44,7 @@ class ExecuteImageSetupTests(TestCase):
     @staticmethod
     def test_execute_image_setup() -> None:
         reporter = ExecutionReporter()
-        resolved = interaction.TextualInteraction(
-            _build_application_container(reporter)
-        )
+        resolved = interaction.TextualInteraction(_build_application_container(reporter))
         run_config = mock.Mock()
 
         with mock.patch(
@@ -64,13 +60,9 @@ class ExecuteUtilityImageSetupTests(TestCase):
     @staticmethod
     def test_execute_utility_image_setup() -> None:
         reporter = ExecutionReporter()
-        resolved = interaction.TextualInteraction(
-            _build_application_container(reporter)
-        )
+        resolved = interaction.TextualInteraction(_build_application_container(reporter))
 
-        with mock.patch(
-            "aicage.runtime.menu.textual.interaction.UtilityImageSetupApp"
-        ) as app_cls:
+        with mock.patch("aicage.runtime.menu.textual.interaction.UtilityImageSetupApp") as app_cls:
             resolved.execute_utility_image_setup("image:tag", mock.Mock())
 
         app_cls.assert_called_once_with(
@@ -86,11 +78,7 @@ class TextualInteractionTests(TestCase):
         image_setup_operation = mock.Mock()
         container = ApplicationContainer()
         container.execution_container.override(
-            providers.Factory(
-                lambda **_: mock.Mock(
-                    image_setup_operation=lambda: image_setup_operation
-                )
-            )
+            providers.Factory(lambda **_: mock.Mock(image_setup_operation=lambda: image_setup_operation))
         )
 
         interaction.TextualInteraction(container).image_setup_plan(mock.Mock())
@@ -101,11 +89,7 @@ class TextualInteractionTests(TestCase):
         credential_agent_operation = mock.Mock()
         container = ApplicationContainer()
         container.execution_container.override(
-            providers.Factory(
-                lambda **_: mock.Mock(
-                    credential_agent_operation=lambda: credential_agent_operation
-                )
-            )
+            providers.Factory(lambda **_: mock.Mock(credential_agent_operation=lambda: credential_agent_operation))
         )
         plan = mock.Mock()
 
@@ -114,9 +98,7 @@ class TextualInteractionTests(TestCase):
             interactive=True,
         )
 
-        credential_agent_operation.prepare.assert_called_once_with(
-            plan, interactive=True
-        )
+        credential_agent_operation.prepare.assert_called_once_with(plan, interactive=True)
 
     def test_create_execution_container_uses_a_distinct_reporter_for_each_execution(
         self,
@@ -166,6 +148,7 @@ class EditDraftWithTextualAppTests(TestCase):
                 agent_args=[],
                 docker_socket=True,
                 shares=["logs"],
+                path=".",
             ),
             project_path=Path.cwd(),
         )
@@ -207,7 +190,7 @@ class EditDraftWithTextualAppTests(TestCase):
     def test__edit_draft_with_textual_app_reraises_app_error(self) -> None:
         draft = _build_draft(
             agent_cfg=AgentConfig(base="ubuntu"),
-            parsed=ParsedArgs(False, "", "codex", [], False, []),
+            parsed=ParsedArgs(False, "", "codex", [], False, [], path="."),
             project_path=Path.cwd(),
         )
         app_mock = mock.Mock()
@@ -220,18 +203,14 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(RuntimeError),
         ):
-            interaction._edit_draft_with_textual_app(
-                draft, _build_context(), ExecutionReporter()
-            )
+            interaction._edit_draft_with_textual_app(draft, _build_context(), ExecutionReporter())
 
     def test__edit_draft_with_textual_app_raises_keyboard_interrupt_on_cancel(
         self,
     ) -> None:
         draft = _build_draft(
-            agent_cfg=AgentConfig(
-                base="ubuntu", docker_args="--existing", shares=["/repo/existing"]
-            ),
-            parsed=ParsedArgs(False, "--new", "codex", [], True, ["logs"]),
+            agent_cfg=AgentConfig(base="ubuntu", docker_args="--existing", shares=["/repo/existing"]),
+            parsed=ParsedArgs(False, "--new", "codex", [], True, ["logs"], path="."),
             project_path=Path.cwd(),
         )
         app_mock = mock.Mock()
@@ -244,9 +223,7 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(KeyboardInterrupt),
         ):
-            interaction._edit_draft_with_textual_app(
-                draft, _build_context(), ExecutionReporter()
-            )
+            interaction._edit_draft_with_textual_app(draft, _build_context(), ExecutionReporter())
 
     def test_confirm_image_update_raises_keyboard_interrupt_for_none(
         self,
@@ -258,9 +235,9 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(KeyboardInterrupt),
         ):
-            interaction.TextualInteraction(
-                _build_application_container(ExecutionReporter())
-            ).confirm_image_update("repo:tag")
+            interaction.TextualInteraction(_build_application_container(ExecutionReporter())).confirm_image_update(
+                "repo:tag"
+            )
 
     def test_execute_image_setup_raises_app_error(self) -> None:
         run_config = mock.Mock()
@@ -272,9 +249,7 @@ class EditDraftWithTextualAppTests(TestCase):
             ),
             self.assertRaises(RuntimeError),
         ):
-            interaction.TextualInteraction(
-                _build_application_container(ExecutionReporter())
-            ).execute_image_setup(
+            interaction.TextualInteraction(_build_application_container(ExecutionReporter())).execute_image_setup(
                 run_config,
                 update_approved=True,
             )

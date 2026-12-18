@@ -17,9 +17,7 @@ class RunConfigDraftTests(TestCase):
                 "other": AgentConfig(extensions=["foo"]),
             },
         )
-        inherited = ProjectConfig(
-            path=str(path), agents={"codex": AgentConfig(extensions=["foo"])}
-        )
+        inherited = ProjectConfig(path=str(path), agents={"codex": AgentConfig(extensions=["foo"])})
 
         draft = _create_run_config_draft(path, "codex", project, None, inherited)
 
@@ -34,22 +32,16 @@ class RunConfigDraftTests(TestCase):
         project_cfg = ProjectConfig(
             path=str(project_path),
             agents={
-                "codex": AgentConfig(
-                    shares=["/same", "/same-ro:ro", "/different:ro", "/local"]
-                ),
+                "codex": AgentConfig(shares=["/same", "/same-ro:ro", "/different:ro", "/local"]),
                 "other": AgentConfig(shares=["/same"]),
             },
         )
         inherited_cfg = ProjectConfig(
             path=str(project_path),
-            agents={
-                "codex": AgentConfig(shares=["/same", "/same-ro:ro", "/different"])
-            },
+            agents={"codex": AgentConfig(shares=["/same", "/same-ro:ro", "/different"])},
         )
 
-        draft = _create_run_config_draft(
-            project_path, "codex", project_cfg, _build_parsed(), inherited_cfg
-        )
+        draft = _create_run_config_draft(project_path, "codex", project_cfg, _build_parsed(), inherited_cfg)
 
         self.assertEqual(["/different:ro", "/local"], draft.agent_cfg.shares)
         self.assertEqual(["/same"], draft.project_cfg.agents["other"].shares)
@@ -100,13 +92,9 @@ class RunConfigDraftTests(TestCase):
         draft = _create_run_config_draft(
             project_path,
             "codex",
-            ProjectConfig(
-                path=str(project_path), agents={"codex": AgentConfig(shares=["local"])}
-            ),
+            ProjectConfig(path=str(project_path), agents={"codex": AgentConfig(shares=["local"])}),
             _build_parsed(),
-            ProjectConfig(
-                path=str(project_path), agents={"codex": AgentConfig(base="ubuntu")}
-            ),
+            ProjectConfig(path=str(project_path), agents={"codex": AgentConfig(base="ubuntu")}),
         )
 
         config = draft.effective_agent_cfg
@@ -223,9 +211,7 @@ class RunConfigDraftTests(TestCase):
 
     def test_image_selection_changed_detects_base_extension_change(self) -> None:
         draft = _build_draft(
-            AgentConfig(
-                base="ubuntu", image_ref="aicage:codex-ubuntu", extensions=["marker"]
-            ),
+            AgentConfig(base="ubuntu", image_ref="aicage:codex-ubuntu", extensions=["marker"]),
         )
 
         self.assertFalse(draft.image_selection_changed())
@@ -282,6 +268,7 @@ def _build_parsed(
         shares=shares or [],
         extensions=extensions or [],
         base=base,
+        path=".",
     )
 
 

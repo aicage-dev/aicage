@@ -23,9 +23,7 @@ from ...._test_support import _build_context, _build_draft
 
 class OverviewTests(TestCase):
     def test_section_label_dims_summary(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
 
         value = overview._section_label("Extensions", "none")
 
@@ -34,25 +32,17 @@ class OverviewTests(TestCase):
         self.assertEqual("dim not bold", str(value.spans[1].style))
 
     def test_compose_builds_widgets(self) -> None:
-        widgets = list(
-            Overview(
-                "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-            ).compose()
-        )
+        widgets = list(Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False)).compose())
 
         self.assertEqual(1, len(widgets))
 
     def test_compose_includes_project_path_row(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
 
         self.assertEqual("/test-tmp/project", overview._project_path)
 
     def test_compose_formats_agent_and_project_context(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
 
         self.assertEqual("codex", overview._agent)
         self.assertEqual("/test-tmp/project", overview._project_path)
@@ -102,24 +92,18 @@ class OverviewTests(TestCase):
         self.assertIsNone(overview._scope_banner())
 
     def test_on_button_pressed_posts_accept_message(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         event = mock.Mock()
         event.button.id = "ok"
 
         with mock.patch.object(overview, "post_message") as post_message_mock:
             overview.on_button_pressed(event)
 
-        self.assertIsInstance(
-            post_message_mock.call_args.args[0], Overview.AcceptRequested
-        )
+        self.assertIsInstance(post_message_mock.call_args.args[0], Overview.AcceptRequested)
 
     def test_on_button_pressed_cycles_credential_value(self) -> None:
         state = OverviewState(None, [], [], False, credential_values={"ssh": None})
-        overview = Overview(
-            "codex", "/test-tmp/project", state, scope=ConfigScope.GLOBAL
-        )
+        overview = Overview("codex", "/test-tmp/project", state, scope=ConfigScope.GLOBAL)
         event = mock.Mock()
         event.button.id = "credential_mount_ssh"
 
@@ -128,9 +112,7 @@ class OverviewTests(TestCase):
 
         self.assertTrue(state.credential_values["ssh"])
         self.assertEqual("On\u00a0\u00a0", event.button.label)
-        self.assertIsInstance(
-            post_message_mock.call_args.args[0], Overview.HostAccessChanged
-        )
+        self.assertIsInstance(post_message_mock.call_args.args[0], Overview.HostAccessChanged)
 
     def test_on_selection_list_selected_changed_updates_built_in_shares(self) -> None:
         state = OverviewState(
@@ -160,9 +142,7 @@ class OverviewTests(TestCase):
     def test_on_selection_list_selection_toggled_posts_custom_share_message(
         self,
     ) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         event = mock.Mock()
         event.selection_list.id = "shares_overview_list"
         event.selection.value = "custom:/test-tmp/logs"
@@ -171,9 +151,7 @@ class OverviewTests(TestCase):
             overview.on_selection_list_selection_toggled(event)
 
         event.selection_list.select.assert_called_once_with("custom:/test-tmp/logs")
-        self.assertIsInstance(
-            post_message_mock.call_args.args[0], Overview.EditCustomShareRequested
-        )
+        self.assertIsInstance(post_message_mock.call_args.args[0], Overview.EditCustomShareRequested)
 
     @staticmethod
     def test_on_selection_list_selection_toggled_syncs_extension_group_rows() -> None:
@@ -213,17 +191,11 @@ class OverviewTests(TestCase):
 
         overview.on_selection_list_selection_toggled(event)
 
-        event.selection_list.select.assert_any_call(
-            "builtin:extension:gcloud:/test-tmp/gcloud"
-        )
-        event.selection_list.select.assert_any_call(
-            "builtin:extension:gcloud:/test-tmp/boto"
-        )
+        event.selection_list.select.assert_any_call("builtin:extension:gcloud:/test-tmp/gcloud")
+        event.selection_list.select.assert_any_call("builtin:extension:gcloud:/test-tmp/boto")
 
     def test_overview_selection_list_focus_sets_initial_highlight(self) -> None:
-        selection_list = _OverviewSelectionList(
-            ("Docker socket", "docker:socket", True)
-        )
+        selection_list = _OverviewSelectionList(("Docker socket", "docker:socket", True))
         focus_event = events.Focus()
 
         with mock.patch.object(SelectionList, "_on_focus") as parent_on_focus_mock:
@@ -245,9 +217,7 @@ class OverviewTests(TestCase):
         self.assertTrue(state.docker_socket_enabled)
 
     def test_on_selection_list_selection_toggled_requests_global_scope(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         event = mock.Mock()
         event.selection_list.id = "scope_overview_list"
         event.selection.value = "global"
@@ -256,15 +226,11 @@ class OverviewTests(TestCase):
         with mock.patch.object(overview, "post_message") as post_message_mock:
             overview.on_selection_list_selection_toggled(event)
 
-        self.assertIsInstance(
-            post_message_mock.call_args.args[0], Overview.ScopeChangeRequested
-        )
+        self.assertIsInstance(post_message_mock.call_args.args[0], Overview.ScopeChangeRequested)
         self.assertEqual("global", post_message_mock.call_args.args[0].scope)
 
     def test_on_selection_list_selection_toggled_requests_project_scope(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         event = mock.Mock()
         event.selection_list.id = "scope_overview_list"
         event.selection.value = "global"
@@ -276,9 +242,7 @@ class OverviewTests(TestCase):
         self.assertEqual("project", post_message_mock.call_args.args[0].scope)
 
     def test_refresh_scope_updates_scope_selection(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         selection_list = mock.Mock()
 
         with mock.patch.object(overview, "query_one", return_value=selection_list):
@@ -289,9 +253,7 @@ class OverviewTests(TestCase):
         selection_list.add_options.assert_called_once()
 
     def test_refresh_from_updates_overview_widgets(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         shell = mock.Mock()
         shell.styles = mock.Mock()
         base_button = mock.Mock()
@@ -321,7 +283,7 @@ class OverviewTests(TestCase):
 
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, []),
+            ParsedArgs(False, "", "codex", [], False, [], path="."),
         )
 
         with (
@@ -332,9 +294,7 @@ class OverviewTests(TestCase):
                 return_value=mock.Mock(width=120),
             ),
             mock.patch.object(overview, "query_one", side_effect=query_one_side_effect),
-            mock.patch(
-                "aicage.runtime.menu.textual.views.overview.view.shares_values"
-            ) as shares_values,
+            mock.patch("aicage.runtime.menu.textual.views.overview.view.shares_values") as shares_values,
         ):
             shares_values.return_value = mock.Mock(
                 built_in_shares=[
@@ -370,9 +330,7 @@ class OverviewTests(TestCase):
         base_button = mock.Mock()
         extensions_button = mock.Mock()
         extras_button = mock.Mock()
-        git_support_buttons = {
-            f"#git_mount_{key}": mock.Mock() for key in ("gitconfig", "gitroot")
-        }
+        git_support_buttons = {f"#git_mount_{key}": mock.Mock() for key in ("gitconfig", "gitroot")}
         git_support_buttons["#credential_mount_ssh"] = mock.Mock()
         git_support_buttons["#credential_mount_gnupg"] = mock.Mock()
         shares_overview = mock.Mock()
@@ -402,7 +360,7 @@ class OverviewTests(TestCase):
 
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, []),
+            ParsedArgs(False, "", "codex", [], False, [], path="."),
         )
 
         with (
@@ -413,9 +371,7 @@ class OverviewTests(TestCase):
                 return_value=mock.Mock(width=120),
             ),
             mock.patch.object(overview, "query_one", side_effect=query_one_side_effect),
-            mock.patch(
-                "aicage.runtime.menu.textual.views.overview.view.shares_values"
-            ) as shares_values,
+            mock.patch("aicage.runtime.menu.textual.views.overview.view.shares_values") as shares_values,
         ):
             shares_values.return_value = mock.Mock(
                 built_in_shares=[
@@ -472,9 +428,7 @@ class OverviewTests(TestCase):
 
     @staticmethod
     def test_focus_default_focuses_ok_button() -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         button = mock.Mock(spec=Button)
 
         with mock.patch.object(overview, "query_one", return_value=button):
@@ -484,9 +438,7 @@ class OverviewTests(TestCase):
 
     @staticmethod
     def test_focus_section_focuses_section_button() -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         button = mock.Mock(spec=Button)
 
         with mock.patch.object(overview, "query_one", return_value=button):
@@ -495,9 +447,7 @@ class OverviewTests(TestCase):
         button.focus.assert_called_once_with()
 
     def test_hide_shell_hides_shell(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         shell = mock.Mock()
 
         with mock.patch.object(overview, "query_one", return_value=shell):
@@ -506,9 +456,7 @@ class OverviewTests(TestCase):
         self.assertFalse(shell.display)
 
     def test_show_shell_shows_shell(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         shell = mock.Mock()
 
         with mock.patch.object(overview, "query_one", return_value=shell):
@@ -554,9 +502,7 @@ class OverviewTests(TestCase):
         self.assertIsNot(state.custom_shares, values)
 
     def test_current_host_options_returns_selected_state(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         selection_list = mock.Mock(spec=SelectionList)
         selection_list.selected = ["docker:socket"]
 
@@ -588,15 +534,11 @@ class OverviewAsyncTests(IsolatedAsyncioTestCase):
             )
 
     async def test_on_button_pressed_posts_section_message(self) -> None:
-        overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
-        )
+        overview = Overview("codex", "/test-tmp/project", OverviewState(None, [], [], False))
         event = mock.Mock()
         event.button.id = "base"
 
         with mock.patch.object(overview, "post_message") as post_message_mock:
             overview.on_button_pressed(event)
 
-        self.assertIsInstance(
-            post_message_mock.call_args.args[0], Overview.EditSectionRequested
-        )
+        self.assertIsInstance(post_message_mock.call_args.args[0], Overview.EditSectionRequested)

@@ -111,9 +111,7 @@ class HostAccessTests(TestCase):
     def test_current_docker_option_updates_enabled_state(self) -> None:
         value = host_access.current_docker_option({"docker:socket"}, None)
 
-        self.assertEqual(
-            DockerOptionValue("docker", "Docker socket", None, None, True), value
-        )
+        self.assertEqual(DockerOptionValue("docker", "Docker socket", None, None, True), value)
 
     def test_built_in_group_selection_values_returns_extension_group_rows(self) -> None:
         values = host_access.built_in_group_selection_values(
@@ -171,9 +169,7 @@ class HostAccessTests(TestCase):
             DockerOptionValue("docker", "Docker socket", None, True, True),
         ]
 
-        values = host_access._build_confirmation_request(
-            built_in_shares, docker_options, {"gh"}
-        )
+        values = host_access._build_confirmation_request(built_in_shares, docker_options, {"gh"})
 
         self.assertEqual([], values.docker_options)
         self.assertEqual([], values.git_shares)
@@ -241,7 +237,7 @@ class HostAccessTests(TestCase):
     def test_apply_host_access_clears_disabled_docker_socket(self) -> None:
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, []),
+            ParsedArgs(False, "", "codex", [], False, [], path="."),
         )
         draft.agent_cfg.mounts.docker = True
 
@@ -257,7 +253,7 @@ class HostAccessTests(TestCase):
     def test_apply_host_access_persists_values(self) -> None:
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, []),
+            ParsedArgs(False, "", "codex", [], False, [], path="."),
         )
 
         host_access._apply_host_access(

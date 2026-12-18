@@ -17,7 +17,7 @@ class ShareSupportTests(TestCase):
             project_path,
             "codex",
             ProjectConfig(path=str(project_path), agents={}),
-            ParsedArgs(False, "", "codex", [], False, []),
+            ParsedArgs(False, "", "codex", [], False, [], path="."),
             ProjectConfig(
                 path=str(project_path),
                 agents={"codex": AgentConfig(mounts=_AgentMounts(gitconfig=True))},
@@ -42,9 +42,7 @@ class ShareSupportTests(TestCase):
                 return_value=False,
             ),
         ):
-            values = _share_support.built_in_share_values(
-                draft, _build_context().extensions
-            )
+            values = _share_support.built_in_share_values(draft, _build_context().extensions)
 
         self.assertTrue(values[0].inherited)
 
@@ -56,16 +54,14 @@ class ShareSupportTests(TestCase):
             project_path,
             "codex",
             ProjectConfig(path=str(project_path), agents={}),
-            ParsedArgs(False, "", "codex", [], False, []),
+            ParsedArgs(False, "", "codex", [], False, [], path="."),
             ProjectConfig(
                 path=str(project_path),
                 agents={"codex": AgentConfig(extensions=["gh"])},
             ),
         )
 
-        values = _share_support.built_in_share_values(
-            draft, _build_context().extensions
-        )
+        values = _share_support.built_in_share_values(draft, _build_context().extensions)
 
         extension_value = next(value for value in values if value.key == "gh")
         self.assertTrue(extension_value.enabled)
@@ -74,7 +70,7 @@ class ShareSupportTests(TestCase):
     def test_normalize_shares_from_editor_returns_normalized_values(self) -> None:
         draft = _build_draft(
             agent_cfg=AgentConfig(base="ubuntu"),
-            parsed=ParsedArgs(False, "", "codex", [], False, []),
+            parsed=ParsedArgs(False, "", "codex", [], False, [], path="."),
             project_path=Path.cwd(),
         )
 
@@ -85,7 +81,7 @@ class ShareSupportTests(TestCase):
     def test_built_in_share_values_returns_only_relevant_items(self) -> None:
         draft = _build_draft(
             agent_cfg=AgentConfig(base="ubuntu"),
-            parsed=ParsedArgs(False, "", "codex", [], False, []),
+            parsed=ParsedArgs(False, "", "codex", [], False, [], path="."),
             project_path=Path.cwd(),
         )
         with (
@@ -107,9 +103,7 @@ class ShareSupportTests(TestCase):
             ),
             mock.patch("pathlib.Path.exists", return_value=True),
         ):
-            values = _share_support.built_in_share_values(
-                draft, _build_context().extensions
-            )
+            values = _share_support.built_in_share_values(draft, _build_context().extensions)
 
         self.assertEqual(
             [
@@ -135,16 +129,12 @@ class ShareSupportTests(TestCase):
 
     def test_built_in_share_values_include_selected_extension_shares(self) -> None:
         draft = _build_draft(
-            agent_cfg=AgentConfig(
-                base="ubuntu", extensions=["gh"], extension_mounts={"gh": False}
-            ),
-            parsed=ParsedArgs(False, "", "codex", [], False, []),
+            agent_cfg=AgentConfig(base="ubuntu", extensions=["gh"], extension_mounts={"gh": False}),
+            parsed=ParsedArgs(False, "", "codex", [], False, [], path="."),
             project_path=Path.cwd(),
         )
 
-        values = _share_support.built_in_share_values(
-            draft, _build_context().extensions
-        )
+        values = _share_support.built_in_share_values(draft, _build_context().extensions)
 
         self.assertEqual(
             [
@@ -166,13 +156,11 @@ class ShareSupportTests(TestCase):
     ) -> None:
         draft = _build_draft(
             agent_cfg=AgentConfig(base="ubuntu", extensions=["gcloud"]),
-            parsed=ParsedArgs(False, "", "codex", [], False, []),
+            parsed=ParsedArgs(False, "", "codex", [], False, [], path="."),
             project_path=Path.cwd(),
         )
 
-        values = _share_support.built_in_share_values(
-            draft, _build_context().extensions
-        )
+        values = _share_support.built_in_share_values(draft, _build_context().extensions)
 
         self.assertEqual(
             [
@@ -205,7 +193,7 @@ class ShareSupportTests(TestCase):
     ) -> None:
         draft = _build_draft(
             agent_cfg=AgentConfig(base="ubuntu"),
-            parsed=ParsedArgs(False, "", "codex", [], False, []),
+            parsed=ParsedArgs(False, "", "codex", [], False, [], path="."),
             project_path=Path.cwd(),
         )
         with (
@@ -226,9 +214,7 @@ class ShareSupportTests(TestCase):
                 return_value=False,
             ),
         ):
-            values = _share_support.built_in_share_values(
-                draft, _build_context().extensions
-            )
+            values = _share_support.built_in_share_values(draft, _build_context().extensions)
 
         self.assertIn(
             BuiltInShareValue(
@@ -247,7 +233,7 @@ class ShareSupportTests(TestCase):
     ) -> None:
         draft = _build_draft(
             agent_cfg=AgentConfig(base="ubuntu"),
-            parsed=ParsedArgs(False, "", "codex", [], False, []),
+            parsed=ParsedArgs(False, "", "codex", [], False, [], path="."),
             project_path=Path.cwd(),
         )
         with (
@@ -272,9 +258,7 @@ class ShareSupportTests(TestCase):
                 return_value=Path("/test-tmp/gnupg"),
             ),
         ):
-            values = _share_support.built_in_share_values(
-                draft, _build_context().extensions
-            )
+            values = _share_support.built_in_share_values(draft, _build_context().extensions)
 
         self.assertIn(
             BuiltInShareValue(
