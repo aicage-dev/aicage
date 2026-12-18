@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Container, Horizontal
@@ -11,10 +13,11 @@ from ._cancelable_screen import CancelableScreen
 class ScopeChangeConfirmScreen(CancelableScreen[bool | None]):
     BINDINGS = [Binding("escape", "cancel", "Cancel")]
 
-    def __init__(self, source_scope: ConfigScope, target_scope: ConfigScope) -> None:
+    def __init__(self, source_scope: ConfigScope, target_scope: ConfigScope, target_path: Path | None = None) -> None:
         super().__init__()
         self._source_scope = source_scope
         self._target_scope = target_scope
+        self._target_path = target_path
 
     def compose(self) -> ComposeResult:
         yield Container(
@@ -23,7 +26,8 @@ class ScopeChangeConfirmScreen(CancelableScreen[bool | None]):
                 Static("Switch Configuration", classes="screen_title"),
                 Static(
                     f"Switching from {self._source_scope.label.lower()} to "
-                    f"{self._target_scope.label.lower()} configuration will discard "
+                    f"{self._target_scope.label.lower()} configuration"
+                    f"{f' ({self._target_path})' if self._target_path else ''} will discard "
                     "any unsaved changes.",
                     classes="screen_hint",
                 ),

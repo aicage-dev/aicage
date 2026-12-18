@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import replace
+from pathlib import Path
 from typing import TypeVar
 
 from textual import work
@@ -81,19 +82,28 @@ class ConfigApp(
         self._state = self._initial_state()
 
     def compose(self) -> ComposeResult:
-        project_path = self._draft.project_path
+        project_path = self._draft.original_project_path
         store = self._config_context.store
         agent = self._draft.agent
-        yield Overview(
-            agent,
-            self._draft.project_cfg.path,
+        overview = Overview(
+            self._draft.agent,
+            str(project_path),
             self._state,
             self._draft.scope,
+        )
+        overview.configure_scope_paths(
+            [
+                path for path in reversed(project_path.parents)
+                if agent in store.load_tree(path).agents
+            ],
+            self._draft.project_path if self._draft.scope == ConfigScope.TREE else None,
             {
                 ConfigScope.GLOBAL: agent in store.load_global().agents,
                 ConfigScope.TREE: agent in store.load_tree(project_path).agents,
+                ConfigScope.PROJECT: agent in store.load_project(project_path).agents,
             },
         )
+        yield overview
 
     def on_mount(self) -> None:
         ensure_base_default(self._draft, self._config_context)
@@ -157,7 +167,7 @@ class ConfigApp(
     def on_overview_scope_change_requested(
         self, message: Overview.ScopeChangeRequested
     ) -> None:
-        self._change_scope(message.scope)
+        self._change_scope(message.scope, message.directory_path)
 
     def on_overview_host_access_changed(
         self, message: Overview.HostAccessChanged
@@ -186,13 +196,13 @@ class ConfigApp(
             self._draft.reset_extension_image()
 
     @work(exclusive=True)
-    async def _change_scope(self, scope: ConfigScope) -> None:
+    async def _change_scope(self, scope: ConfigScope, directory_path: Path | None = None) -> None:
         accepted = await self._push_view(
-            ScopeChangeConfirmScreen(self._draft.scope, scope)
+            ScopeChangeConfirmScreen(self._draft.scope, scope, directory_path)
         )
         if not accepted:
             return
-        self._finish(ConfigScopeChange(scope))
+        self._finish(ConfigScopeChange(scope, directory_path))
 
     async def _edit_extensions(self) -> None:
         selected = await self._push_view(
