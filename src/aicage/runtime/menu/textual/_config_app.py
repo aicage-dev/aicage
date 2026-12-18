@@ -86,6 +86,7 @@ class ConfigApp(
             self._draft.project_cfg.path,
             self._state,
             self._draft.scope,
+            self._draft.scope_config_exists,
         )
 
     def on_mount(self) -> None:
