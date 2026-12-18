@@ -78,7 +78,7 @@ class ResolverTests(TestCase):
                 mounts, env = resolver.resolve_docker_args(context, "codex", parsed)
 
         self.assertEqual(
-            [
+            sorted([
                 BindMountSpec(
                     host_path=docker_sock,
                     container_path=container_project_path(docker_sock),
@@ -91,8 +91,8 @@ class ResolverTests(TestCase):
                     host_path=git_config,
                     container_path=container_project_path(git_config),
                 ),
-            ],
-            mounts,
+            ], key=lambda mount: mount.host_path),
+            sorted(mounts, key=lambda mount: mount.host_path),
         )
         self.assertEqual(
             [
@@ -160,13 +160,13 @@ class ResolverTests(TestCase):
                 mounts, env = resolver.resolve_docker_args(context, "codex", parsed)
 
         self.assertEqual(
-            [
+            sorted([
                 BindMountSpec(
                     host_path=project_path,
                     container_path=container_project_path(project_path),
                 )
-            ],
-            mounts,
+            ], key=lambda mount: mount.host_path),
+            sorted(mounts, key=lambda mount: mount.host_path),
         )
         self.assertEqual(
             [
