@@ -3,7 +3,15 @@ from pathlib import Path
 from aicage._logging import get_logger
 from aicage.cli._config_scope import config_location
 from aicage.cli_types import ConfigScope
+from aicage.config.agent.loader import load_agents
+from aicage.config.base.filter import filter_bases
+from aicage.config.base.loader import load_bases
 from aicage.config.config_store import SettingsStore
+from aicage.config.context import ConfigContext
+from aicage.config.extensions.loader import load_extensions
+from aicage.config.runtime_config import load_effective_scope_config
+from aicage.registry.image_selection.extensions.refs import resolve_image_ref
+from aicage.runtime.menu.default_base import resolve_default_base
 
 
 def info_config(scope: ConfigScope, path: str) -> None:
@@ -12,6 +20,7 @@ def info_config(scope: ConfigScope, path: str) -> None:
     project_path = Path(path).resolve()
     if scope == ConfigScope.TREE:
         _info_tree_configs(store, project_path)
+        _print_effective_image_refs(store, project_path, scope)
         return
     location = config_location(store, project_path, scope)
     logger.info("Printing %s config at %s", location.label.lower(), location.path)
@@ -20,6 +29,27 @@ def info_config(scope: ConfigScope, path: str) -> None:
     print()
     print("Project config content:")
     _print_contents(location.path)
+    _print_effective_image_refs(store, project_path, scope)
+
+
+def _print_effective_image_refs(store: SettingsStore, directory: Path, scope: ConfigScope) -> None:
+    config = load_effective_scope_config(store, directory, scope)
+    if not config.agents:
+        return
+    bases = load_bases()
+    context = ConfigContext(store, config, load_agents(bases), bases, load_extensions())
+    print("\nEffective image references:")
+    for agent, agent_cfg in sorted(config.agents.items()):
+        metadata = context.agents.get(agent)
+        if metadata is None:
+            print(f"  {agent}: (agent unavailable)")
+            continue
+        available = sorted(filter_bases(context, metadata))
+        base = agent_cfg.base or resolve_default_base(available)
+        if base not in available or any(ext not in context.extensions for ext in agent_cfg.extensions):
+            print(f"  {agent}: (base or extension unavailable)")
+            continue
+        print(f"  {agent}: {resolve_image_ref(metadata, agent, base, agent_cfg.extensions, context)}")
 
 
 def _info_tree_configs(store: SettingsStore, directory: Path) -> None:
