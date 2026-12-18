@@ -95,17 +95,15 @@ class Overview(Container):
         project_path: str,
         state: OverviewState,
         scope: ConfigScope = ConfigScope.PROJECT,
-        scope_config_exists: dict[ConfigScope, bool] | None = None,
     ) -> None:
         super().__init__(id="overview_root")
         self._agent = agent
         self._project_path = project_path
         self._state = state
         self._scope = scope
-        self._scope_config_exists = scope_config_exists or {}
         self._tree_directories: list[Path] = []
         self._scope_directory: Path | None = None
-        self._project_scope_config_exists = self._scope_config_exists
+        self._project_scope_config_exists: dict[ConfigScope, bool] = {}
 
     def configure_scope_paths(
         self, tree_directories: list[Path], scope_directory: Path | None,
