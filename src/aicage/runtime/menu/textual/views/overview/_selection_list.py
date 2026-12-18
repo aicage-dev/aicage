@@ -3,7 +3,7 @@ from textual import events
 from textual.strip import Strip
 from textual.widgets import SelectionList
 
-from aicage.cli_types import ConfigScope
+from aicage.runtime.menu.scope_change import ConfigScopeChange
 
 
 class _OverviewSelectionList(SelectionList):
@@ -14,8 +14,8 @@ class _OverviewSelectionList(SelectionList):
         self.highlighted = 0
 
 
-class _ScopeSelectionList(SelectionList):
-    def __init__(self, scope_config_exists: dict[ConfigScope, bool]) -> None:
+class _ScopeSelectionList(SelectionList[ConfigScopeChange]):
+    def __init__(self, scope_config_exists: dict[ConfigScopeChange, bool]) -> None:
         super().__init__(id="scope_overview_list", compact=True)
         self._scope_config_exists = scope_config_exists
 

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Container, Horizontal, Vertical
@@ -8,6 +10,7 @@ from textual.widgets.selection_list import Selection
 from aicage.cli_types import ConfigScope
 from aicage.config.context import ConfigContext
 from aicage.config.run_config_draft import RunConfigDraft
+from aicage.runtime.menu.scope_change import ConfigScopeChange
 
 from ..._ids import (
     ROW_BASE,
@@ -69,8 +72,9 @@ class Overview(Container):
             super().__init__()
 
     class ScopeChangeRequested(Message):
-        def __init__(self, scope: ConfigScope) -> None:
+        def __init__(self, scope: ConfigScope, directory_path: Path | None = None) -> None:
             self.scope = scope
+            self.directory_path = directory_path
             super().__init__()
 
     class HostAccessChanged(Message):
@@ -99,6 +103,17 @@ class Overview(Container):
         self._state = state
         self._scope = scope
         self._scope_config_exists = scope_config_exists or {}
+        self._tree_directories: list[Path] = []
+        self._scope_directory: Path | None = None
+        self._project_scope_config_exists = self._scope_config_exists
+
+    def configure_scope_paths(
+        self, tree_directories: list[Path], scope_directory: Path | None,
+        project_scope_config_exists: dict[ConfigScope, bool],
+    ) -> None:
+        self._tree_directories = tree_directories
+        self._scope_directory = scope_directory
+        self._project_scope_config_exists = project_scope_config_exists
 
     def compose(self) -> ComposeResult:
         scope_banner = self._scope_banner()
@@ -108,10 +123,10 @@ class Overview(Container):
                 *([scope_banner] if scope_banner is not None else []),
                 Static(self._context_line("Agent:", self._agent), id="title"),
                 Static(
-                    self._context_line("Project:", self._project_path), id="context"
+                    self._context_line("Path:", self._scope_path()), id="context"
                 ),
                 Static("Configuration Scope", id="scope_title"),
-                _ScopeSelectionList(self._scope_config_exists),
+                _ScopeSelectionList(self._scope_markers()),
                 Horizontal(
                     Button(id=ROW_EXTENSIONS, classes="section"),
                     Button(id=ROW_EXTRAS, classes="section"),
@@ -172,15 +187,14 @@ class Overview(Container):
     ) -> None:
         if event.selection_list.id == "scope_overview_list":
             selection_value = event.selection.value
-            if not isinstance(selection_value, str):
+            if not isinstance(selection_value, ConfigScopeChange):
                 return
             event.selection_list.deselect(selection_value)
-            event.selection_list.select(self._scope)
-            scope = ConfigScope(selection_value)
-            if scope == self._scope:
+            event.selection_list.select(self._scope_key())
+            if selection_value == self._scope_key():
                 event.selection_list.highlighted = None
                 return
-            self.post_message(self.ScopeChangeRequested(scope))
+            self.post_message(self.ScopeChangeRequested(selection_value.scope, selection_value.directory_path))
             return
         if event.selection_list.id != "shares_overview_list":
             return
@@ -287,17 +301,38 @@ class Overview(Container):
         self._scope = scope
         selection_list = self.query_one("#scope_overview_list", SelectionList)
         selection_list.clear_options()
-        selection_list.add_options(
-            [
-                Selection("Global", ConfigScope.GLOBAL, scope == ConfigScope.GLOBAL),
-                Selection(
-                    "Directory tree",
-                    ConfigScope.TREE,
-                    scope == ConfigScope.TREE,
-                ),
-                Selection("Project", ConfigScope.PROJECT, scope == ConfigScope.PROJECT),
-            ]
+        project = Path(self._project_path)
+        options: list[Selection[ConfigScopeChange]] = [
+            Selection("Global", ConfigScopeChange(ConfigScope.GLOBAL), scope == ConfigScope.GLOBAL)
+        ]
+        for directory in [*self._tree_directories, project]:
+            key = ConfigScopeChange(ConfigScope.TREE, directory)
+            options.append(Selection(f"{'Tree':<7}: {directory}", key, key == self._scope_key()))
+        options.append(
+            Selection(f"Project: {project}", ConfigScopeChange(ConfigScope.PROJECT), scope == ConfigScope.PROJECT)
         )
+        selection_list.add_options(options)
+
+    def _scope_path(self) -> str:
+        if self._scope == ConfigScope.GLOBAL:
+            return "Global"
+        return str(self._scope_directory or self._project_path)
+
+    def _scope_markers(self) -> dict[ConfigScopeChange, bool]:
+        markers = {
+            ConfigScopeChange(scope): self._project_scope_config_exists.get(scope, False)
+            for scope in (ConfigScope.GLOBAL, ConfigScope.PROJECT)
+        }
+        markers.update({ConfigScopeChange(ConfigScope.TREE, path): True for path in self._tree_directories})
+        markers[ConfigScopeChange(ConfigScope.TREE, Path(self._project_path))] = (
+            self._project_scope_config_exists.get(ConfigScope.TREE, False)
+        )
+        return markers
+
+    def _scope_key(self) -> ConfigScopeChange:
+        if self._scope == ConfigScope.TREE:
+            return ConfigScopeChange(ConfigScope.TREE, Path(self._scope_directory or self._project_path))
+        return ConfigScopeChange(self._scope)
 
     def _section_button(self, section_id: str) -> Button:
         return self.query_one(f"#{section_id}", Button)
