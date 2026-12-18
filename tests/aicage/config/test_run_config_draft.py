@@ -12,7 +12,6 @@ class RunConfigDraftTests(TestCase):
         path = Path("/project")
         for config, expected in (
             (ProjectConfig(path=str(path)), False),
-            (ProjectConfig(path=str(path), agents={"codex": AgentConfig(image_ref="legacy")}), False),
             (ProjectConfig(path=str(path), agents={"codex": AgentConfig(base="ubuntu")}), True),
             (ProjectConfig(path=str(path), agents={"other": AgentConfig(base="ubuntu")}), False),
         ):
