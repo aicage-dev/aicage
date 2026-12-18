@@ -740,5 +740,5 @@ def _build_app(
         )
         config_scope = ConfigScope(scope)
         draft.scope = config_scope
-        draft.scope_config_exists = {config_scope: scope_config_exists}
+        draft.active_config_exists = scope_config_exists
         return _config_app.ConfigApp(draft, _build_context(), ExecutionReporter())
