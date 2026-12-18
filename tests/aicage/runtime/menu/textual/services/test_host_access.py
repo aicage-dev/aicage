@@ -246,7 +246,10 @@ class HostAccessTests(TestCase):
         draft.agent_cfg.mounts.docker = True
 
         host_access._apply_host_access(
-            draft, [], [], [DockerOptionValue("docker", "Docker socket", None, True, False)]
+            draft,
+            [],
+            [],
+            [DockerOptionValue("docker", "Docker socket", None, True, False)],
         )
 
         self.assertIsNone(draft.agent_cfg.mounts.docker)
