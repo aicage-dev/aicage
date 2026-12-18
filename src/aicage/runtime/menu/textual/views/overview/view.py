@@ -35,7 +35,7 @@ from ...services.summary import (
     shares_values,
 )
 from ._layout import shell_width
-from ._selection_list import _OverviewSelectionList
+from ._selection_list import _OverviewSelectionList, _ScopeSelectionList
 from ._shares import (
     current_custom_shares,
     host_access_button_key,
@@ -91,12 +91,14 @@ class Overview(Container):
         project_path: str,
         state: OverviewState,
         scope: ConfigScope = ConfigScope.PROJECT,
+        scope_config_exists: dict[ConfigScope, bool] | None = None,
     ) -> None:
         super().__init__(id="overview_root")
         self._agent = agent
         self._project_path = project_path
         self._state = state
         self._scope = scope
+        self._scope_config_exists = scope_config_exists or {}
 
     def compose(self) -> ComposeResult:
         scope_banner = self._scope_banner()
@@ -109,10 +111,7 @@ class Overview(Container):
                     self._context_line("Project:", self._project_path), id="context"
                 ),
                 Static("Configuration Scope", id="scope_title"),
-                SelectionList(
-                    id="scope_overview_list",
-                    compact=True,
-                ),
+                _ScopeSelectionList(self._scope_config_exists),
                 Horizontal(
                     Button(id=ROW_EXTENSIONS, classes="section"),
                     Button(id=ROW_EXTRAS, classes="section"),
