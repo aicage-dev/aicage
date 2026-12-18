@@ -19,6 +19,10 @@ def _parse_run(argv: Sequence[str]) -> ParsedArgs:
 
 
 class ParseCliTests(TestCase):
+    def test_parse_cli_project(self) -> None:
+        parsed = _parse_run(["--project", "/tmp/project", "codex"])
+        self.assertEqual("/tmp/project", parsed.project)
+
     def test_parse_cli_docker_toggle(self) -> None:
         self.assertTrue(_parse_run(["--docker", "codex"]).docker_socket)
         self.assertFalse(_parse_run(["--docker", "off", "codex"]).docker_socket)

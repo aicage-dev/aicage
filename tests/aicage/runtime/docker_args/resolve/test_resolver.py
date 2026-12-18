@@ -75,7 +75,7 @@ class ResolverTests(TestCase):
                 mock.patch(f"{_MODULE}.shares.resolve", return_value=ResolvedArgs()),
                 mock.patch(f"{_MODULE}.Path.home", return_value=home_path),
             ):
-                mounts, env = resolver.resolve_docker_args(context, "codex", parsed)
+                mounts, env = resolver.resolve_docker_args(context, "codex", parsed, Path.cwd().resolve())
 
         self.assertEqual(
             sorted([
@@ -91,13 +91,17 @@ class ResolverTests(TestCase):
                     host_path=git_config,
                     container_path=container_project_path(git_config),
                 ),
+                BindMountSpec(
+                    host_path=Path.cwd().resolve(),
+                    container_path=container_project_path(Path.cwd().resolve()),
+                ),
             ], key=lambda mount: mount.host_path),
             sorted(mounts, key=lambda mount: mount.host_path),
         )
         self.assertEqual(
             [
                 ("DOCKER_HOST", "tcp://host:2375"),
-                (_AICAGE_WORKSPACE, container_project_path(project_path).as_posix()),
+                (_AICAGE_WORKSPACE, container_project_path(Path.cwd().resolve()).as_posix()),
             ],
             [(item.name, item.value) for item in env],
         )
@@ -123,7 +127,7 @@ class ResolverTests(TestCase):
             mock.patch(f"{_MODULE}.shares.resolve", return_value=ResolvedArgs()),
             mock.patch(f"{_MODULE}.Path.home", return_value=Path("/test-tmp/home")),
         ):
-            resolver.resolve_docker_args(context, "codex", None)
+            resolver.resolve_docker_args(context, "codex", None, Path.cwd().resolve())
 
         self.assertIsInstance(project_cfg.agents["codex"], AgentConfig)
 
@@ -157,20 +161,24 @@ class ResolverTests(TestCase):
                 mock.patch(f"{_MODULE}.shares.resolve", return_value=ResolvedArgs()),
                 mock.patch(f"{_MODULE}.Path.home", return_value=home_path),
             ):
-                mounts, env = resolver.resolve_docker_args(context, "codex", parsed)
+                mounts, env = resolver.resolve_docker_args(context, "codex", parsed, Path.cwd().resolve())
 
         self.assertEqual(
             sorted([
                 BindMountSpec(
                     host_path=project_path,
                     container_path=container_project_path(project_path),
-                )
+                ),
+                BindMountSpec(
+                    host_path=Path.cwd().resolve(),
+                    container_path=container_project_path(Path.cwd().resolve()),
+                ),
             ], key=lambda mount: mount.host_path),
             sorted(mounts, key=lambda mount: mount.host_path),
         )
         self.assertEqual(
             [
-                (_AICAGE_WORKSPACE, container_project_path(project_path).as_posix()),
+                (_AICAGE_WORKSPACE, container_project_path(Path.cwd().resolve()).as_posix()),
             ],
             [(item.name, item.value) for item in env],
         )
