@@ -82,6 +82,21 @@ class ConfigAppTests(TestCase):
         self.assertEqual(1, len(widgets))
         self.assertIsInstance(widgets[0], Overview)
 
+    def test_compose_shows_only_tree_configs_for_current_agent(self) -> None:
+        app = _build_app()
+        project = app._draft.project_path
+        ancestor = project.parent
+        store = app._config_context.store
+        with mock.patch.object(
+            store, "load_tree", side_effect=lambda path: ProjectConfig(
+                path=str(path), agents={"codex": AgentConfig()} if path == ancestor else {"other": AgentConfig()}
+            )
+        ):
+            overview = list(app.compose())[0]
+        self.assertIsInstance(overview, Overview)
+        assert isinstance(overview, Overview)
+        self.assertEqual([ancestor], overview._tree_directories)
+
     def test_init_sets_project_config_subtitle(self) -> None:
         app = _build_app()
 
@@ -331,7 +346,7 @@ class ConfigAppTests(TestCase):
                 Overview.ScopeChangeRequested(ConfigScope.GLOBAL)
             )
 
-        change_scope_mock.assert_called_once_with(ConfigScope.GLOBAL)
+        change_scope_mock.assert_called_once_with(ConfigScope.GLOBAL, None)
 
     def test_change_scope_confirms_when_unchanged(self) -> None:
         app = _build_app()
