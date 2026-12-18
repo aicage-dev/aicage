@@ -263,17 +263,32 @@ class OverviewTests(TestCase):
 
     def test_on_selection_list_selection_toggled_requests_project_scope(self) -> None:
         overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
+            "codex", "/test-tmp/project", OverviewState(None, [], [], False),
+            scope=ConfigScope.GLOBAL,
         )
         event = mock.Mock()
         event.selection_list.id = "scope_overview_list"
-        event.selection.value = "global"
-        event.selection_list.selected = []
+        event.selection.value = "project"
 
         with mock.patch.object(overview, "post_message") as post_message_mock:
             overview.on_selection_list_selection_toggled(event)
 
         self.assertEqual("project", post_message_mock.call_args.args[0].scope)
+
+    def test_on_selection_list_selection_toggled_ignores_active_scope(self) -> None:
+        overview = Overview(
+            "codex", "/test-tmp/project", OverviewState(None, [], [], False)
+        )
+        event = mock.Mock()
+        event.selection_list.id = "scope_overview_list"
+        event.selection.value = "project"
+
+        with mock.patch.object(overview, "post_message") as post_message_mock:
+            overview.on_selection_list_selection_toggled(event)
+
+        event.selection_list.select.assert_called_once_with(ConfigScope.PROJECT)
+        self.assertIsNone(event.selection_list.highlighted)
+        post_message_mock.assert_not_called()
 
     def test_refresh_scope_updates_scope_selection(self) -> None:
         overview = Overview(

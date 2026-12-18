@@ -174,11 +174,12 @@ class Overview(Container):
             selection_value = event.selection.value
             if not isinstance(selection_value, str):
                 return
-            scope = (
-                ConfigScope(selection_value)
-                if selection_value in event.selection_list.selected
-                else ConfigScope.PROJECT
-            )
+            event.selection_list.deselect(selection_value)
+            event.selection_list.select(self._scope)
+            scope = ConfigScope(selection_value)
+            if scope == self._scope:
+                event.selection_list.highlighted = None
+                return
             self.post_message(self.ScopeChangeRequested(scope))
             return
         if event.selection_list.id != "shares_overview_list":
@@ -294,6 +295,7 @@ class Overview(Container):
                     ConfigScope.TREE,
                     scope == ConfigScope.TREE,
                 ),
+                Selection("Project", ConfigScope.PROJECT, scope == ConfigScope.PROJECT),
             ]
         )
 

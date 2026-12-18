@@ -362,18 +362,6 @@ class ConfigAppTests(TestCase):
         self.assertEqual("--changed", app._draft.agent_cfg.docker_args)
         finish.assert_not_called()
 
-    def test_change_scope_ignores_current_scope(self) -> None:
-        app = _build_app()
-
-        with (
-            mock.patch.object(app, "_push_view", new=mock.AsyncMock()) as prompt,
-            mock.patch.object(app, "_finish") as finish,
-        ):
-            _call_work_async(app, "_change_scope", ConfigScope.PROJECT)
-
-        prompt.assert_not_called()
-        finish.assert_not_called()
-
     def test_add_share_updates_custom_shares(self) -> None:
         app = _build_app()
 
