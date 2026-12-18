@@ -26,10 +26,17 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
             "codex",
             ProjectConfig(path=str(path)),
             None,
-            ProjectConfig(path=str(path), agents={"codex": AgentConfig(extensions=["gh"])}),
+            ProjectConfig(
+                path=str(path), agents={"codex": AgentConfig(extensions=["gh"])}
+            ),
         )
         share = BuiltInShareValue(
-            BuiltInShareSource.EXTENSION, "gh", "GitHub", "/gh", True, True,
+            BuiltInShareSource.EXTENSION,
+            "gh",
+            "GitHub",
+            "/gh",
+            True,
+            True,
             inherited=True,
         )
         confirm = mock.AsyncMock()
@@ -50,11 +57,21 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
         )
         draft.agent_cfg.extensions.append("gh")
         existing = BuiltInShareValue(
-            BuiltInShareSource.EXTENSION, "existing", "Existing", "/existing", True, True,
+            BuiltInShareSource.EXTENSION,
+            "existing",
+            "Existing",
+            "/existing",
+            True,
+            True,
             inherited=True,
         )
         new = BuiltInShareValue(
-            BuiltInShareSource.EXTENSION, "gh", "GitHub", "/gh", True, True,
+            BuiltInShareSource.EXTENSION,
+            "gh",
+            "GitHub",
+            "/gh",
+            True,
+            True,
             inherited=True,
         )
         confirm = mock.AsyncMock(
@@ -74,10 +91,17 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
     async def test_confirm_and_apply_host_access_keeps_new_extension_when_cancelled(
         self,
     ) -> None:
-        draft = _build_draft(AgentConfig(), ParsedArgs(False, "", "codex", [], False, []))
+        draft = _build_draft(
+            AgentConfig(), ParsedArgs(False, "", "codex", [], False, [])
+        )
         draft.agent_cfg.extensions = ["gh"]
         share = BuiltInShareValue(
-            BuiltInShareSource.EXTENSION, "gh", "GitHub", "/gh", True, True,
+            BuiltInShareSource.EXTENSION,
+            "gh",
+            "GitHub",
+            "/gh",
+            True,
+            True,
             inherited=True,
         )
         confirm = mock.AsyncMock(return_value=None)

@@ -105,7 +105,8 @@ def _build_confirmation_request(
         extension_shares=[
             item
             for item in built_in_shares
-            if item.source == BuiltInShareSource.EXTENSION and item.key in new_extensions
+            if item.source == BuiltInShareSource.EXTENSION
+            and item.key in new_extensions
         ],
     )
 

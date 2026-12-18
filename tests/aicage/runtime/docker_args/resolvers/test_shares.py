@@ -159,7 +159,9 @@ class ShareResolverTests(TestCase):
             resolved,
         )
 
-    def test_resolve_includes_extension_shares_with_legacy_disabled_setting(self) -> None:
+    def test_resolve_includes_extension_shares_with_legacy_disabled_setting(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             cwd = Path(tmp_dir)
             project_cfg = ProjectConfig(
@@ -195,7 +197,13 @@ class ShareResolverTests(TestCase):
                 resolved = shares.resolve(context, "codex", parsed)
 
         self.assertEqual(
-            ResolvedArgs(mounts=[MountRequest(host_path=Path.home().resolve() / ".config/gh", read_only=False)]),
+            ResolvedArgs(
+                mounts=[
+                    MountRequest(
+                        host_path=Path.home().resolve() / ".config/gh", read_only=False
+                    )
+                ]
+            ),
             resolved,
         )
 

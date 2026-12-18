@@ -685,7 +685,9 @@ class ConfigAppTests(TestCase):
 
 
 class ConfigAppAsyncTests(IsolatedAsyncioTestCase):
-    async def test_on_mount_displays_extension_mount_as_enabled_and_locked(self) -> None:
+    async def test_on_mount_displays_extension_mount_as_enabled_and_locked(
+        self,
+    ) -> None:
         share = BuiltInShareValue(
             BuiltInShareSource.EXTENSION,
             "gh",
