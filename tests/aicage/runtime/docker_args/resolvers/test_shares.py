@@ -37,12 +37,16 @@ class ShareResolverTests(TestCase):
                 extensions={},
             )
 
-            with mock.patch("aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd):
+            with mock.patch(
+                "aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd
+            ):
                 resolved = shares.resolve(context, "codex", None)
 
         expected_path = (cwd / "data").resolve()
         self.assertEqual(
-            ResolvedArgs(mounts=[MountRequest(host_path=expected_path, read_only=True)]),
+            ResolvedArgs(
+                mounts=[MountRequest(host_path=expected_path, read_only=True)]
+            ),
             resolved,
         )
 
@@ -64,12 +68,16 @@ class ShareResolverTests(TestCase):
                 extensions={},
             )
 
-            with mock.patch("aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd):
+            with mock.patch(
+                "aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd
+            ):
                 resolved = shares.resolve(context, "codex", parsed)
 
         expected_path = (cwd / "data").resolve()
         self.assertEqual(
-            ResolvedArgs(mounts=[MountRequest(host_path=expected_path, read_only=False)]),
+            ResolvedArgs(
+                mounts=[MountRequest(host_path=expected_path, read_only=False)]
+            ),
             resolved,
         )
 
@@ -88,12 +96,16 @@ class ShareResolverTests(TestCase):
                 extensions={},
             )
 
-            with mock.patch("aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd):
+            with mock.patch(
+                "aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd
+            ):
                 resolved = shares.resolve(context, "codex", parsed)
 
         expected_path = (cwd / "data").resolve()
         self.assertEqual(
-            ResolvedArgs(mounts=[MountRequest(host_path=expected_path, read_only=True)]),
+            ResolvedArgs(
+                mounts=[MountRequest(host_path=expected_path, read_only=True)]
+            ),
             resolved,
         )
 
@@ -128,7 +140,9 @@ class ShareResolverTests(TestCase):
                 },
             )
 
-            with mock.patch("aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd):
+            with mock.patch(
+                "aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd
+            ):
                 resolved = shares.resolve(context, "codex", parsed)
 
         expected_paths = [
@@ -136,7 +150,12 @@ class ShareResolverTests(TestCase):
             Path.home().resolve() / ".config" / "gh",
         ]
         self.assertEqual(
-            ResolvedArgs(mounts=[MountRequest(host_path=path, read_only=False) for path in expected_paths]),
+            ResolvedArgs(
+                mounts=[
+                    MountRequest(host_path=path, read_only=False)
+                    for path in expected_paths
+                ]
+            ),
             resolved,
         )
 
@@ -147,7 +166,11 @@ class ShareResolverTests(TestCase):
             cwd = Path(tmp_dir)
             project_cfg = ProjectConfig(
                 path=str(cwd / "project"),
-                agents={"codex": AgentConfig(extensions=["gh"], extension_mounts={"gh": False})},
+                agents={
+                    "codex": AgentConfig(
+                        extensions=["gh"], extension_mounts={"gh": False}
+                    )
+                },
             )
             parsed = ParsedArgs(False, "", "codex", [], False, [], path=".")
             context = ConfigContext(
@@ -168,11 +191,19 @@ class ShareResolverTests(TestCase):
                 },
             )
 
-            with mock.patch("aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd):
+            with mock.patch(
+                "aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd
+            ):
                 resolved = shares.resolve(context, "codex", parsed)
 
         self.assertEqual(
-            ResolvedArgs(mounts=[MountRequest(host_path=Path.home().resolve() / ".config/gh", read_only=False)]),
+            ResolvedArgs(
+                mounts=[
+                    MountRequest(
+                        host_path=Path.home().resolve() / ".config/gh", read_only=False
+                    )
+                ]
+            ),
             resolved,
         )
 
@@ -181,7 +212,11 @@ class ShareResolverTests(TestCase):
             cwd = Path(tmp_dir)
             project_cfg = ProjectConfig(
                 path=str(cwd / "project"),
-                agents={"codex": AgentConfig(extensions=["gh"], extension_mounts={"gh": True})},
+                agents={
+                    "codex": AgentConfig(
+                        extensions=["gh"], extension_mounts={"gh": True}
+                    )
+                },
             )
             parsed = ParsedArgs(False, "", "codex", [], False, [], path=".")
             context = ConfigContext(
@@ -192,7 +227,9 @@ class ShareResolverTests(TestCase):
                 extensions={},
             )
 
-            with mock.patch("aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd):
+            with mock.patch(
+                "aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd
+            ):
                 resolved = shares.resolve(context, "codex", parsed)
 
         self.assertEqual(ResolvedArgs(), resolved)

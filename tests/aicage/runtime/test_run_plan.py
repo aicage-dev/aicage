@@ -45,7 +45,9 @@ class RunPlanTests(TestCase):
         parsed = ParsedArgs(False, "--cli", "codex", ["--flag"], False, [], path=".")
         with (
             mock.patch.dict(os.environ, {}, clear=True),
-            mock.patch("aicage.runtime.run_plan.resolve_host_timezone", return_value=None),
+            mock.patch(
+                "aicage.runtime.run_plan.resolve_host_timezone", return_value=None
+            ),
         ):
             run_args = _build_run_args(config, parsed)
 
@@ -79,7 +81,9 @@ class RunPlanTests(TestCase):
         parsed = ParsedArgs(False, "", "codex", [], False, [], path=".")
         with (
             mock.patch.dict(os.environ, {}, clear=True),
-            mock.patch("aicage.runtime.run_plan.resolve_host_timezone", return_value=None),
+            mock.patch(
+                "aicage.runtime.run_plan.resolve_host_timezone", return_value=None
+            ),
         ):
             run_args = _build_run_args(config, parsed)
 
@@ -113,7 +117,9 @@ class RunPlanTests(TestCase):
         parsed = ParsedArgs(False, "", "codex", [], False, [], path=".")
         with (
             mock.patch.dict(os.environ, {}, clear=True),
-            mock.patch("aicage.runtime.run_plan.resolve_host_timezone", return_value=None),
+            mock.patch(
+                "aicage.runtime.run_plan.resolve_host_timezone", return_value=None
+            ),
         ):
             run_args = _build_run_args(config, parsed)
 
@@ -153,7 +159,9 @@ class RunPlanTests(TestCase):
                     "http_proxy": "http://ignored:8080",
                 },
             ),
-            mock.patch("aicage.runtime.run_plan.resolve_host_timezone", return_value=None),
+            mock.patch(
+                "aicage.runtime.run_plan.resolve_host_timezone", return_value=None
+            ),
         ):
             run_args = _build_run_args(config, parsed)
 
@@ -211,7 +219,9 @@ class RunPlanTests(TestCase):
         config = self._run_config(ssh_enabled=True)
         parsed = ParsedArgs(False, "", "codex", [], False, [], path=".")
         with (
-            mock.patch("aicage.runtime.run_plan._build_run_args", return_value=run_args),
+            mock.patch(
+                "aicage.runtime.run_plan._build_run_args", return_value=run_args
+            ),
             mock.patch(
                 "aicage.runtime.run_plan.credential_forwarding",
                 return_value=nullcontext(([mount], [env])),
@@ -231,7 +241,9 @@ class RunPlanTests(TestCase):
         config = self._run_config(ssh_enabled=False)
         parsed = ParsedArgs(False, "", "codex", [], False, [], path=".")
         with (
-            mock.patch("aicage.runtime.run_plan._build_run_args", return_value=run_args),
+            mock.patch(
+                "aicage.runtime.run_plan._build_run_args", return_value=run_args
+            ),
             mock.patch(
                 "aicage.runtime.run_plan.credential_forwarding",
                 return_value=nullcontext(([], [])),

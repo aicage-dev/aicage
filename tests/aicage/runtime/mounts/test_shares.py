@@ -68,7 +68,9 @@ class ShareMountsTests(TestCase):
             cwd = Path(tmp_dir)
             shared_dir = cwd / "shared"
             shared_dir.mkdir()
-            parsed = ParsedArgs(False, "", "codex", [], False, ["shared", "shared:ro"], path=".")
+            parsed = ParsedArgs(
+                False, "", "codex", [], False, ["shared", "shared:ro"], path="."
+            )
 
             with mock.patch("aicage.runtime.mounts.shares.Path.cwd", return_value=cwd):
                 mounts = resolve_share_specs(parsed.shares, cwd)
@@ -90,7 +92,9 @@ class ShareMountsTests(TestCase):
     def test_resolve_share_mounts_does_not_create_missing_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             cwd = Path(tmp_dir)
-            parsed = ParsedArgs(False, "", "codex", [], False, ["missing.txt"], path=".")
+            parsed = ParsedArgs(
+                False, "", "codex", [], False, ["missing.txt"], path="."
+            )
 
             with mock.patch("aicage.runtime.mounts.shares.Path.cwd", return_value=cwd):
                 mounts = resolve_share_specs(parsed.shares, cwd)

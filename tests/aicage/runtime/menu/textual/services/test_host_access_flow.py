@@ -26,7 +26,9 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
             "codex",
             ProjectConfig(path=str(path)),
             None,
-            ProjectConfig(path=str(path), agents={"codex": AgentConfig(extensions=["gh"])}),
+            ProjectConfig(
+                path=str(path), agents={"codex": AgentConfig(extensions=["gh"])}
+            ),
         )
         share = BuiltInShareValue(
             BuiltInShareSource.EXTENSION,
@@ -39,7 +41,9 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
         )
         confirm = mock.AsyncMock()
 
-        accepted, _ = await host_access_flow.confirm_and_apply_host_access(draft, [share], [], [], confirm)
+        accepted, _ = await host_access_flow.confirm_and_apply_host_access(
+            draft, [share], [], [], confirm
+        )
 
         self.assertTrue(accepted)
         confirm.assert_not_called()
@@ -70,7 +74,9 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
             True,
             inherited=True,
         )
-        confirm = mock.AsyncMock(return_value=HostAccessConfirmValues([], [], [], [new]))
+        confirm = mock.AsyncMock(
+            return_value=HostAccessConfirmValues([], [], [], [new])
+        )
 
         accepted, current = await host_access_flow.confirm_and_apply_host_access(
             draft, [existing, new], [], [], confirm
@@ -85,7 +91,9 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
     async def test_confirm_and_apply_host_access_keeps_new_extension_when_cancelled(
         self,
     ) -> None:
-        draft = _build_draft(AgentConfig(), ParsedArgs(False, "", "codex", [], False, [], path="."))
+        draft = _build_draft(
+            AgentConfig(), ParsedArgs(False, "", "codex", [], False, [], path=".")
+        )
         draft.agent_cfg.extensions = ["gh"]
         share = BuiltInShareValue(
             BuiltInShareSource.EXTENSION,
@@ -98,7 +106,9 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
         )
         confirm = mock.AsyncMock(return_value=None)
 
-        accepted, _ = await host_access_flow.confirm_and_apply_host_access(draft, [share], [], [], confirm)
+        accepted, _ = await host_access_flow.confirm_and_apply_host_access(
+            draft, [share], [], [], confirm
+        )
 
         self.assertFalse(accepted)
         self.assertEqual(["gh"], draft.agent_cfg.extensions)
@@ -106,7 +116,9 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
     async def test_confirm_and_apply_host_access_applies_without_prompt_when_already_persisted(
         self,
     ) -> None:
-        draft = _build_draft(AgentConfig(), ParsedArgs(False, "", "codex", [], False, [], path="."))
+        draft = _build_draft(
+            AgentConfig(), ParsedArgs(False, "", "codex", [], False, [], path=".")
+        )
         built_in_shares = [
             BuiltInShareValue(
                 BuiltInShareSource.CREDENTIALS,
@@ -117,7 +129,9 @@ class HostAccessFlowTests(IsolatedAsyncioTestCase):
                 True,
             ),
         ]
-        docker_options = [DockerOptionValue("docker", "Docker socket", None, True, True)]
+        docker_options = [
+            DockerOptionValue("docker", "Docker socket", None, True, True)
+        ]
 
         async def confirm_host_access(_values: object) -> None:
             raise AssertionError("confirmation should not be requested")

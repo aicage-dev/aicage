@@ -6,28 +6,41 @@ from unittest import TestCase, mock
 from aicage import __version__
 from aicage.cli._errors import CliError
 from aicage.cli._parse import parse_cli
-from aicage.cli_types import ConfigInfoArgs, ConfigRemoveArgs, ConfigUpdateArgs, ParsedArgs
+from aicage.cli_types import (
+    ConfigInfoArgs,
+    ConfigRemoveArgs,
+    ConfigUpdateArgs,
+    ParsedArgs,
+)
 from aicage.config.errors import ConfigError
 
 
 def _parse_run(argv: Sequence[str]) -> ParsedArgs:
     parsed = parse_cli(argv)
     if not isinstance(parsed, ParsedArgs):
-        raise AssertionError(f"Expected a runnable command, got {type(parsed).__name__}.")
+        raise AssertionError(
+            f"Expected a runnable command, got {type(parsed).__name__}."
+        )
     return parsed
 
 
 class ParseCliTests(TestCase):
     def test_parse_cli_path_defaults_to_cwd(self) -> None:
         with mock.patch.dict("os.environ", {"AICAGE_PATH": ""}):
-            for argv in (["codex"], ["--config", "info"], ["--config", "remove", "codex"]):
+            for argv in (
+                ["codex"],
+                ["--config", "info"],
+                ["--config", "remove", "codex"],
+            ):
                 with self.subTest(argv=argv):
                     self.assertEqual(os.getcwd(), parse_cli(argv).path)
 
     def test_parse_cli_path_environment(self) -> None:
         with mock.patch.dict("os.environ", {"AICAGE_PATH": "/tmp/project"}):
             self.assertEqual("/tmp/project", _parse_run(["codex"]).path)
-            self.assertEqual("/tmp/other", _parse_run(["--path", "/tmp/other", "codex"]).path)
+            self.assertEqual(
+                "/tmp/other", _parse_run(["--path", "/tmp/other", "codex"]).path
+            )
 
     def test_parse_cli_path(self) -> None:
         parsed = _parse_run(["--path", "/tmp/project", "codex"])
@@ -35,7 +48,9 @@ class ParseCliTests(TestCase):
 
     def test_parse_cli_path_for_config_commands(self) -> None:
         info = parse_cli(["--path", "/tmp/tree", "--config", "info", "tree"])
-        remove = parse_cli(["--path", "/tmp/tree", "--config", "remove", "tree", "codex"])
+        remove = parse_cli(
+            ["--path", "/tmp/tree", "--config", "remove", "tree", "codex"]
+        )
         update = parse_cli(["--path", "/tmp/tree", "--config", "tree", "codex"])
         self.assertIsInstance(info, ConfigInfoArgs)
         self.assertIsInstance(remove, ConfigRemoveArgs)
@@ -65,7 +80,9 @@ class ParseCliTests(TestCase):
     def test_parse_cli_with_docker_args(self) -> None:
         with self.assertRaises(CliError) as ctx:
             parse_cli(["--dry-run", "--network=host", "codex", "--foo"])
-        self.assertEqual("Docker args require '--' before the agent.", str(ctx.exception))
+        self.assertEqual(
+            "Docker args require '--' before the agent.", str(ctx.exception)
+        )
 
     def test_parse_cli_with_separator(self) -> None:
         with mock.patch("sys.stdin.isatty", return_value=True):
@@ -203,7 +220,9 @@ class ParseCliTests(TestCase):
     def test_parse_cli_requires_arguments_without_agent_list_on_config_error(
         self,
     ) -> None:
-        with mock.patch("aicage.cli._parse.load_bases", side_effect=ConfigError("broken")):
+        with mock.patch(
+            "aicage.cli._parse.load_bases", side_effect=ConfigError("broken")
+        ):
             with self.assertRaises(CliError) as ctx:
                 parse_cli([])
         self.assertEqual(
@@ -214,7 +233,9 @@ class ParseCliTests(TestCase):
     def test_parse_cli_requires_separator_for_docker_args(self) -> None:
         with self.assertRaises(CliError) as ctx:
             parse_cli(["-v", "/test-tmp/folder:/test-tmp/folder", "codex"])
-        self.assertEqual("Docker args require '--' before the agent.", str(ctx.exception))
+        self.assertEqual(
+            "Docker args require '--' before the agent.", str(ctx.exception)
+        )
 
     def test_parse_cli_accepts_git_for_agent(self) -> None:
         parsed = _parse_run(["--git", "--", "codex"])
@@ -285,7 +306,9 @@ class ParseCliTests(TestCase):
         self.assertEqual([], parsed.shares)
 
     def test_parse_cli_with_share(self) -> None:
-        parsed = _parse_run(["--share", "data", "--share", "/test-tmp/one:ro", "--", "codex"])
+        parsed = _parse_run(
+            ["--share", "data", "--share", "/test-tmp/one:ro", "--", "codex"]
+        )
         self.assertEqual(["data", "/test-tmp/one:ro"], parsed.shares)
 
     def test_parse_cli_with_extensions(self) -> None:

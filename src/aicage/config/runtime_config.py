@@ -46,11 +46,7 @@ def load_run_config(
 ) -> RunConfig | None:
     store = SettingsStore()
     working_directory = Path.cwd().resolve()
-    project_path = (
-        Path(parsed.path).resolve()
-        if parsed
-        else working_directory
-    )
+    project_path = Path(parsed.path).resolve() if parsed else working_directory
     bases = load_bases()
     agents = load_agents(bases)
     _require_known_agent(agent, agents)

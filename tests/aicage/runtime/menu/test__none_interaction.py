@@ -16,17 +16,31 @@ from ._test_support import _build_context, _build_draft, _build_execution_contai
 
 class NoneInteractionTests(TestCase):
     def test_init(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
 
         self.assertEqual("_NoneInteraction", resolved.__class__.__name__)
 
 
 class ConfigureRunTests(TestCase):
     def test_configure_run(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "--cli", "codex", [], False, ["logs"], menu="none", extensions=["extra"], path="."),
+            ParsedArgs(
+                False,
+                "--cli",
+                "codex",
+                [],
+                False,
+                ["logs"],
+                menu="none",
+                extensions=["extra"],
+                path=".",
+            ),
         )
         selection = mock.Mock()
         selection.base = "ubuntu"
@@ -58,7 +72,9 @@ class ConfigureRunTests(TestCase):
         persist_docker_args_mock.assert_not_called()
 
     def test_configure_run_skips_implicit_mounts_for_config_update(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu", extensions=["gh"]),
             ConfigUpdateArgs(
@@ -93,10 +109,14 @@ class ConfigureRunTests(TestCase):
         self.assertEqual("--cli", draft.agent_cfg.docker_args)
 
     def test_configure_run_does_not_apply_cli_mount_preferences_for_run(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, [], menu="none", git=True, path="."),
+            ParsedArgs(
+                False, "", "codex", [], False, [], menu="none", git=True, path="."
+            ),
         )
         selection = mock.Mock()
         selection.base = "ubuntu"
@@ -115,7 +135,9 @@ class ConfigureRunTests(TestCase):
     def test_configure_run_selects_configured_extensions_without_cli_extensions(
         self,
     ) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
             ParsedArgs(False, "", "codex", [], False, [], menu="none", path="."),
@@ -123,7 +145,9 @@ class ConfigureRunTests(TestCase):
         selection = mock.Mock()
         selection.base = "ubuntu"
         context = _build_context()
-        context.project_cfg.agents["codex"] = AgentConfig(base="ubuntu", extensions=["gh"])
+        context.project_cfg.agents["codex"] = AgentConfig(
+            base="ubuntu", extensions=["gh"]
+        )
 
         with (
             mock.patch(
@@ -140,10 +164,14 @@ class ConfigureRunTests(TestCase):
     def test_configure_run_does_not_apply_cli_mount_preferences_for_git_off(
         self,
     ) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, [], menu="none", git=False, path="."),
+            ParsedArgs(
+                False, "", "codex", [], False, [], menu="none", git=False, path="."
+            ),
         )
         selection = mock.Mock()
         selection.base = "ubuntu"
@@ -160,10 +188,23 @@ class ConfigureRunTests(TestCase):
         self.assertIsNone(draft.agent_cfg.mounts.gitconfig)
 
     def test_configure_run_does_not_apply_cli_credential_preferences(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
         draft = _build_draft(
             AgentConfig(base="ubuntu"),
-            ParsedArgs(False, "", "codex", [], False, [], menu="none", ssh=True, gpg=False, path="."),
+            ParsedArgs(
+                False,
+                "",
+                "codex",
+                [],
+                False,
+                [],
+                menu="none",
+                ssh=True,
+                gpg=False,
+                path=".",
+            ),
         )
         selection = mock.Mock()
         selection.base = "ubuntu"
@@ -188,7 +229,9 @@ class ExecuteImageSetupTests(TestCase):
         execution_container = _build_execution_container(mock.Mock())
         execution_container.image_setup_operation.override(providers.Object(operation))
 
-        _none_interaction._NoneInteraction(execution_container).image_setup_plan(mock.Mock())
+        _none_interaction._NoneInteraction(execution_container).image_setup_plan(
+            mock.Mock()
+        )
 
         operation.setup_plan.assert_called_once()
 
@@ -197,7 +240,9 @@ class ExecuteImageSetupTests(TestCase):
         reporter = mock.Mock()
         image_setup_operation = mock.Mock()
         execution_container = _build_execution_container(reporter)
-        execution_container.image_setup_operation.override(providers.Object(image_setup_operation))
+        execution_container.image_setup_operation.override(
+            providers.Object(image_setup_operation)
+        )
         resolved = _none_interaction._NoneInteraction(execution_container)
         run_config = mock.Mock()
 
@@ -211,7 +256,9 @@ class ExecuteUtilityImageSetupTests(TestCase):
     def test_execute_utility_image_setup() -> None:
         utility_image_operation = mock.Mock()
         execution_container = _build_execution_container(mock.Mock())
-        execution_container.utility_image_operation.override(providers.Object(utility_image_operation))
+        execution_container.utility_image_operation.override(
+            providers.Object(utility_image_operation)
+        )
         resolved = _none_interaction._NoneInteraction(execution_container)
 
         resolved.execute_utility_image_setup("image:tag", mock.Mock())
@@ -227,7 +274,9 @@ class CredentialAgentOperationTests(TestCase):
     def test_prepare_credentials() -> None:
         credential_agent_operation = mock.Mock()
         execution_container = _build_execution_container(mock.Mock())
-        execution_container.credential_agent_operation.override(providers.Object(credential_agent_operation))
+        execution_container.credential_agent_operation.override(
+            providers.Object(credential_agent_operation)
+        )
         plan = mock.Mock()
 
         _none_interaction._NoneInteraction(execution_container).prepare_credentials(
@@ -235,17 +284,23 @@ class CredentialAgentOperationTests(TestCase):
             interactive=False,
         )
 
-        credential_agent_operation.prepare.assert_called_once_with(plan, interactive=False)
+        credential_agent_operation.prepare.assert_called_once_with(
+            plan, interactive=False
+        )
 
 
 class RuntimeUpdateTests(TestCase):
     def test_confirm_aicage_update(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
 
         self.assertTrue(resolved.confirm_aicage_update("1.0.0", "1.1.0"))
 
     def test_confirm_image_update(self) -> None:
-        resolved = _none_interaction._NoneInteraction(_build_execution_container(mock.Mock()))
+        resolved = _none_interaction._NoneInteraction(
+            _build_execution_container(mock.Mock())
+        )
 
         self.assertTrue(resolved.confirm_image_update("repo:tag"))
 
@@ -268,6 +323,8 @@ class NonInteractiveSelectionInteractionTests(TestCase):
     def test_choose_extensions(self) -> None:
         resolved = _none_interaction._NonInteractiveSelectionInteraction(["gh"])
 
-        choice = resolved.choose_extensions([ExtensionChoiceOption(name="gh", description="GitHub CLI")])
+        choice = resolved.choose_extensions(
+            [ExtensionChoiceOption(name="gh", description="GitHub CLI")]
+        )
 
         self.assertEqual(["gh"], choice)

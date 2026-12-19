@@ -111,7 +111,9 @@ class HostAccessTests(TestCase):
     def test_current_docker_option_updates_enabled_state(self) -> None:
         value = host_access.current_docker_option({"docker:socket"}, None)
 
-        self.assertEqual(DockerOptionValue("docker", "Docker socket", None, None, True), value)
+        self.assertEqual(
+            DockerOptionValue("docker", "Docker socket", None, None, True), value
+        )
 
     def test_built_in_group_selection_values_returns_extension_group_rows(self) -> None:
         values = host_access.built_in_group_selection_values(
@@ -169,7 +171,9 @@ class HostAccessTests(TestCase):
             DockerOptionValue("docker", "Docker socket", None, True, True),
         ]
 
-        values = host_access._build_confirmation_request(built_in_shares, docker_options, {"gh"})
+        values = host_access._build_confirmation_request(
+            built_in_shares, docker_options, {"gh"}
+        )
 
         self.assertEqual([], values.docker_options)
         self.assertEqual([], values.git_shares)

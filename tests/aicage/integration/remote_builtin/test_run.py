@@ -42,7 +42,7 @@ def test_builtin_agent_runs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
     container_project = container_project_path(workspace).as_posix()
     command = " && ".join(
         [
-            f"test \"$PWD\" = {shlex.quote(container_cwd)}",
+            f'test "$PWD" = {shlex.quote(container_cwd)}',
             f"test -f {shlex.quote(f'{container_cwd}/cwd-marker')}",
             f"test -f {shlex.quote(f'{container_project}/project-marker')}",
         ]

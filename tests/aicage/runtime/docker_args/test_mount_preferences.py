@@ -43,8 +43,12 @@ class MountPreferencesTests(TestCase):
     def test_apply_no_menu_cli_mount_preferences_updates_run_mounts(self) -> None:
         draft_agent_cfg = AgentConfig()
         run_agent_cfg = AgentConfig()
-        draft = _build_draft(draft_agent_cfg, _build_parsed(git=True, ssh=False, gpg=True))
-        with mock.patch(f"{_MODULE}.git_mount_defaults", return_value={MOUNT_GITCONFIG_KEY}):
+        draft = _build_draft(
+            draft_agent_cfg, _build_parsed(git=True, ssh=False, gpg=True)
+        )
+        with mock.patch(
+            f"{_MODULE}.git_mount_defaults", return_value={MOUNT_GITCONFIG_KEY}
+        ):
             apply_no_menu_cli_mount_preferences(draft, _build_context(run_agent_cfg))
 
         self.assertFalse(run_agent_cfg.mounts.ssh)
@@ -79,9 +83,21 @@ class MountPreferencesTests(TestCase):
         self,
     ) -> None:
         agent_cfg = AgentConfig(mounts=_AgentMounts(docker=True))
-        parsed = ConfigUpdateArgs(False, "", "codex", [], False, [], menu="none", scope=ConfigScope.TREE, path=".")
+        parsed = ConfigUpdateArgs(
+            False,
+            "",
+            "codex",
+            [],
+            False,
+            [],
+            menu="none",
+            scope=ConfigScope.TREE,
+            path=".",
+        )
 
-        apply_no_menu_cli_mount_preferences(_build_draft(agent_cfg, parsed), _build_context(agent_cfg))
+        apply_no_menu_cli_mount_preferences(
+            _build_draft(agent_cfg, parsed), _build_context(agent_cfg)
+        )
 
         self.assertIsNone(agent_cfg.mounts.docker)
 
@@ -99,7 +115,9 @@ class MountPreferencesTests(TestCase):
         self,
     ) -> None:
         agent_cfg = AgentConfig()
-        apply_no_menu_cli_mount_preferences(_build_draft(AgentConfig(), _build_parsed()), _build_context(agent_cfg))
+        apply_no_menu_cli_mount_preferences(
+            _build_draft(AgentConfig(), _build_parsed()), _build_context(agent_cfg)
+        )
 
         self.assertIsNone(agent_cfg.mounts.gitconfig)
         self.assertIsNone(agent_cfg.mounts.gitroot)
@@ -118,7 +136,9 @@ class MountPreferencesTests(TestCase):
             )
         )
 
-        apply_no_menu_cli_mount_preferences(_build_draft(AgentConfig(), _build_parsed()), _build_context(agent_cfg))
+        apply_no_menu_cli_mount_preferences(
+            _build_draft(AgentConfig(), _build_parsed()), _build_context(agent_cfg)
+        )
 
         self.assertTrue(agent_cfg.mounts.gitconfig)
         self.assertFalse(agent_cfg.mounts.gitroot)
@@ -239,4 +259,6 @@ def _build_parsed(
     ssh: bool | None = None,
     gpg: bool | None = None,
 ) -> ParsedArgs:
-    return ParsedArgs(False, "", "codex", [], docker_socket, [], git=git, ssh=ssh, gpg=gpg, path=".")
+    return ParsedArgs(
+        False, "", "codex", [], docker_socket, [], git=git, ssh=ssh, gpg=gpg, path="."
+    )

@@ -31,19 +31,30 @@ class ParsedArgsTests(TestCase):
         self.assertFalse(parsed.acp_wsl)
 
     def test_config_command_shapes(self) -> None:
-        self.assertEqual(ConfigScope.PROJECT, ConfigInfoArgs(ConfigScope.PROJECT, path=".").scope)
-        self.assertEqual(ConfigScope.PROJECT, ConfigRemoveArgs("codex", ConfigScope.PROJECT, path=".").scope)
+        self.assertEqual(
+            ConfigScope.PROJECT, ConfigInfoArgs(ConfigScope.PROJECT, path=".").scope
+        )
+        self.assertEqual(
+            ConfigScope.PROJECT,
+            ConfigRemoveArgs("codex", ConfigScope.PROJECT, path=".").scope,
+        )
         self.assertEqual(
             "global",
-            ConfigUpdateArgs(False, "", "codex", [], False, [], scope=ConfigScope.GLOBAL, path=".").scope,
+            ConfigUpdateArgs(
+                False, "", "codex", [], False, [], scope=ConfigScope.GLOBAL, path="."
+            ).scope,
         )
 
 
 class ConfigScopeTests(TestCase):
     def test_configuration_title_returns_scope_configuration_title(self) -> None:
-        self.assertEqual("project configuration", ConfigScope.PROJECT.configuration_title)
+        self.assertEqual(
+            "project configuration", ConfigScope.PROJECT.configuration_title
+        )
         self.assertEqual("global configuration", ConfigScope.GLOBAL.configuration_title)
-        self.assertEqual("directory tree configuration", ConfigScope.TREE.configuration_title)
+        self.assertEqual(
+            "directory tree configuration", ConfigScope.TREE.configuration_title
+        )
 
     def test_label_returns_scope_label(self) -> None:
         self.assertEqual("Project", ConfigScope.PROJECT.label)
