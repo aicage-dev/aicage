@@ -129,10 +129,10 @@ def configure_inherited_config(
     scope: ConfigScope,
     agent: str,
     interaction: RuntimeInteraction,
-    parsed: ParsedArgs | None = None,
+    parsed: ParsedArgs,
 ) -> None:
     store = SettingsStore()
-    directory_path = Path(parsed.path).resolve() if parsed else Path.cwd().resolve()
+    directory_path = Path(parsed.path).resolve()
     bases = load_bases()
     agents = load_agents(bases)
     _require_known_agent(agent, agents)

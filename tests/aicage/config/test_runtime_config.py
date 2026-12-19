@@ -271,7 +271,10 @@ class RuntimeConfigTests(TestCase):
             ),
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
-            configure_inherited_config(ConfigScope.GLOBAL, "codex", interaction)
+            configure_inherited_config(
+                ConfigScope.GLOBAL, "codex", interaction,
+                ParsedArgs(False, "", "codex", [], False, [], path="."),
+            )
 
         interaction.configure_run.assert_called_once()
         store.save_global.assert_called_once_with(config)
