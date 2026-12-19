@@ -792,7 +792,6 @@ class RuntimeConfigTests(TestCase):
                 _context: object,
                 _agent: str,
             ) -> object:
-                draft.prefill_for_overview()
                 draft.consume_overview_prefill()
                 return SimpleNamespace(
                     selection=ImageSelection(
