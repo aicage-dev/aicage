@@ -93,6 +93,7 @@ def load_run_config(
                 extensions,
             ),
             result.scope,
+            parsed,
             directory_path=result.directory_path,
         )
         return None
@@ -129,10 +130,10 @@ def configure_inherited_config(
     scope: ConfigScope,
     agent: str,
     interaction: RuntimeInteraction,
-    parsed: ParsedArgs | None = None,
+    parsed: ParsedArgs,
 ) -> None:
     store = SettingsStore()
-    directory_path = Path(parsed.path).resolve() if parsed else Path.cwd().resolve()
+    directory_path = Path(parsed.path).resolve()
     bases = load_bases()
     agents = load_agents(bases)
     _require_known_agent(agent, agents)
@@ -154,10 +155,9 @@ def configure_inherited_config(
 def _configure_scope(
     scope_context: _ConfigScopeContext,
     scope: ConfigScope,
-    parsed: ParsedArgs | None = None,
+    parsed: ParsedArgs,
     directory_path: Path | None = None,
 ) -> None:
-    current_parsed = parsed
     target = ConfigScopeChange(scope, directory_path)
     while True:
         target_directory = scope_context.directory_path
@@ -170,7 +170,7 @@ def _configure_scope(
             target_directory,
             scope_context.agent,
             config,
-            current_parsed,
+            parsed,
             inherited,
         )
         draft.scope = target.scope
@@ -197,7 +197,6 @@ def _configure_scope(
                 draft.project_cfg,
             )
             return
-        current_parsed = None
         target = result
 
 

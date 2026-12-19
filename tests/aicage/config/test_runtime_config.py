@@ -82,7 +82,9 @@ class RuntimeConfigTests(TestCase):
         ]
         context = _ConfigScopeContext(store, project, "codex", interaction, {}, {}, {})
 
-        _configure_scope(context, ConfigScope.GLOBAL)
+        parsed = ParsedArgs(False, "", "codex", [], None, [], path=str(project))
+        _configure_scope(context, ConfigScope.GLOBAL, parsed)
+        self.assertTrue(all(call.args[0].parsed is parsed for call in interaction.configure_run.call_args_list))
 
         self.assertEqual(ancestor, store.save_tree.call_args.args[0])
         draft = interaction.configure_run.call_args.args[0]
@@ -271,7 +273,10 @@ class RuntimeConfigTests(TestCase):
             ),
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
-            configure_inherited_config(ConfigScope.GLOBAL, "codex", interaction)
+            configure_inherited_config(
+                ConfigScope.GLOBAL, "codex", interaction,
+                ParsedArgs(False, "", "codex", [], False, [], path="."),
+            )
 
         interaction.configure_run.assert_called_once()
         store.save_global.assert_called_once_with(config)
@@ -330,7 +335,10 @@ class RuntimeConfigTests(TestCase):
         store.load_tree.return_value = ProjectConfig(path=str(project_path))
         interaction = mock.Mock()
 
+        parsed = ParsedArgs(False, "", "codex", [], None, [], path=str(project_path), base="alpine")
+
         def configure_run(draft: RunConfigDraft, _context: object, _agent: str) -> object:
+            self.assertIs(draft.parsed, parsed)
             if draft.scope == ConfigScope.PROJECT:
                 draft.pending_git_mounts.add("gitconfig")
                 return ConfigScopeChange(ConfigScope.GLOBAL)
@@ -353,7 +361,7 @@ class RuntimeConfigTests(TestCase):
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
             run_config = load_run_config(
-                "codex", interaction, ParsedArgs(False, "", "codex", [], None, [], path=str(project_path))
+                "codex", interaction, parsed
             )
 
         self.assertIsNone(run_config)
