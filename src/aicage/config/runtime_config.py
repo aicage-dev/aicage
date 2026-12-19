@@ -175,8 +175,6 @@ def _configure_scope(
         )
         draft.scope = target.scope
         draft.original_project_path = scope_context.directory_path
-        if current_parsed is not None:
-            draft.prefill_for_overview()
         context = ConfigContext(
             store=scope_context.store,
             project_cfg=merge_project_configs(
