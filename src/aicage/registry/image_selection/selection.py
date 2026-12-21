@@ -23,7 +23,9 @@ def select_agent_image(
 
     validate_base(agent, base, context)
     return ImageSelection(
-        image_ref=resolve_image_ref(agent_metadata, agent, base, agent_cfg.extensions, context),
+        image_ref=resolve_image_ref(
+            agent_metadata, agent, base, agent_cfg.extensions, context
+        ),
         base=base,
         extensions=list(agent_cfg.extensions),
         agent_image_ref=agent_image_ref(agent_metadata, agent, base, context),

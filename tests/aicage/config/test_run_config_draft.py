@@ -12,8 +12,18 @@ class RunConfigDraftTests(TestCase):
         path = Path("/project")
         for config, expected in (
             (ProjectConfig(path=str(path)), False),
-            (ProjectConfig(path=str(path), agents={"codex": AgentConfig(base="ubuntu")}), True),
-            (ProjectConfig(path=str(path), agents={"other": AgentConfig(base="ubuntu")}), False),
+            (
+                ProjectConfig(
+                    path=str(path), agents={"codex": AgentConfig(base="ubuntu")}
+                ),
+                True,
+            ),
+            (
+                ProjectConfig(
+                    path=str(path), agents={"other": AgentConfig(base="ubuntu")}
+                ),
+                False,
+            ),
         ):
             with self.subTest(config=config):
                 draft = _create_run_config_draft(path, "codex", config, _build_parsed())
@@ -32,7 +42,9 @@ class RunConfigDraftTests(TestCase):
             path=str(path), agents={"codex": AgentConfig(extensions=["foo"])}
         )
 
-        draft = _create_run_config_draft(path, "codex", project, _build_parsed(), inherited)
+        draft = _create_run_config_draft(
+            path, "codex", project, _build_parsed(), inherited
+        )
 
         self.assertEqual(["bar"], draft.agent_cfg.extensions)
         self.assertEqual(["foo", "bar"], draft.effective_agent_cfg.extensions)

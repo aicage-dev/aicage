@@ -10,7 +10,10 @@ from aicage.config.image_refs import extended_image_name
 from aicage.config.project_config import AgentConfig
 from aicage.config.run_config_draft import RunConfigDraft
 from aicage.registry.errors import RegistryError
-from aicage.registry.image_selection.extensions.refs import agent_image_ref, resolve_image_ref
+from aicage.registry.image_selection.extensions.refs import (
+    agent_image_ref,
+    resolve_image_ref,
+)
 from aicage.registry.image_selection.models import ImageSelection
 
 
@@ -28,7 +31,9 @@ def resolve_overview_selection(
         raise RegistryError(
             f"Base '{agent_cfg.base}' is not valid for agent '{draft.agent}'."
         )
-    image_ref = resolve_image_ref(agent_metadata, draft.agent, agent_cfg.base, agent_cfg.extensions, context)
+    image_ref = resolve_image_ref(
+        agent_metadata, draft.agent, agent_cfg.base, agent_cfg.extensions, context
+    )
     if agent_cfg.extensions:
         _write_extended_image_ref(draft, agent_cfg, image_ref)
     return ImageSelection(

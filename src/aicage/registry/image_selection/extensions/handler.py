@@ -33,7 +33,11 @@ def handle_extension_selection(
     )
     agent_cfg.extensions = list(selected_extensions)
     image_ref = resolve_image_ref(
-        selection.agent_metadata, selection.agent, selection.base, selected_extensions, selection.context
+        selection.agent_metadata,
+        selection.agent,
+        selection.base,
+        selected_extensions,
+        selection.context,
     )
     if selected_extensions:
         write_extended_image_config(
