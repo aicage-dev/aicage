@@ -13,7 +13,6 @@ from aicage.config.project_config import AgentConfig, ProjectConfig
 from aicage.config.run_config_draft import _create_run_config_draft
 from aicage.runtime.menu._containers import ApplicationContainer, ExecutionContainer
 
-
 _project_directory = TemporaryDirectory()
 
 
