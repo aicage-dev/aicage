@@ -10,7 +10,9 @@ from aicage.config.project_config import AgentConfig, ProjectConfig, _AgentMount
 
 
 class ConfigStoreTests(TestCase):
-    def test_load_project_normalizes_empty_and_legacy_entries_without_writing(self) -> None:
+    def test_load_project_normalizes_empty_and_legacy_entries_without_writing(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             directory = Path(tmp_dir)
             with mock.patch("aicage.config.config_store.PROJECTS_DIR", directory):

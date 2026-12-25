@@ -53,19 +53,33 @@ class RuntimeConfigTests(TestCase):
     def test_load_effective_scope_config_includes_scope_inheritance(self) -> None:
         directory = Path("/work/project")
         store = mock.Mock(spec=SettingsStore)
-        store.load_global.return_value = ProjectConfig(path="/", agents={"codex": AgentConfig(base="global")})
+        store.load_global.return_value = ProjectConfig(
+            path="/", agents={"codex": AgentConfig(base="global")}
+        )
         store.load_tree.side_effect = lambda path: ProjectConfig(
-            path=str(path), agents={"codex": AgentConfig(base="tree")} if path == directory else {}
+            path=str(path),
+            agents={"codex": AgentConfig(base="tree")} if path == directory else {},
         )
         store.load_project.return_value = ProjectConfig(
             path=str(directory), agents={"codex": AgentConfig(base="project")}
         )
         self.assertEqual(
-            "global", load_effective_scope_config(store, directory, ConfigScope.GLOBAL).agents["codex"].base
+            "global",
+            load_effective_scope_config(store, directory, ConfigScope.GLOBAL)
+            .agents["codex"]
+            .base,
         )
-        self.assertEqual("tree", load_effective_scope_config(store, directory, ConfigScope.TREE).agents["codex"].base)
         self.assertEqual(
-            "project", load_effective_scope_config(store, directory, ConfigScope.PROJECT).agents["codex"].base
+            "tree",
+            load_effective_scope_config(store, directory, ConfigScope.TREE)
+            .agents["codex"]
+            .base,
+        )
+        self.assertEqual(
+            "project",
+            load_effective_scope_config(store, directory, ConfigScope.PROJECT)
+            .agents["codex"]
+            .base,
         )
 
     def test_configure_scope_saves_selected_ancestor_tree(self) -> None:
@@ -84,7 +98,12 @@ class RuntimeConfigTests(TestCase):
 
         parsed = ParsedArgs(False, "", "codex", [], None, [], path=str(project))
         _configure_scope(context, ConfigScope.GLOBAL, parsed)
-        self.assertTrue(all(call.args[0].parsed is parsed for call in interaction.configure_run.call_args_list))
+        self.assertTrue(
+            all(
+                call.args[0].parsed is parsed
+                for call in interaction.configure_run.call_args_list
+            )
+        )
 
         self.assertEqual(ancestor, store.save_tree.call_args.args[0])
         draft = interaction.configure_run.call_args.args[0]
@@ -295,7 +314,9 @@ class RuntimeConfigTests(TestCase):
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
             configure_inherited_config(
-                ConfigScope.GLOBAL, "codex", interaction,
+                ConfigScope.GLOBAL,
+                "codex",
+                interaction,
                 ParsedArgs(False, "", "codex", [], False, [], path="."),
             )
 
@@ -362,7 +383,9 @@ class RuntimeConfigTests(TestCase):
         store.load_tree.return_value = ProjectConfig(path=str(project_path))
         interaction = mock.Mock()
 
-        parsed = ParsedArgs(False, "", "codex", [], None, [], path=str(project_path), base="alpine")
+        parsed = ParsedArgs(
+            False, "", "codex", [], None, [], path=str(project_path), base="alpine"
+        )
 
         def configure_run(
             draft: RunConfigDraft, _context: object, _agent: str
@@ -393,9 +416,7 @@ class RuntimeConfigTests(TestCase):
             ),
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
-            run_config = load_run_config(
-                "codex", interaction, parsed
-            )
+            run_config = load_run_config("codex", interaction, parsed)
 
         self.assertIsNone(run_config)
         self.assertEqual(2, interaction.configure_run.call_count)

@@ -39,15 +39,25 @@ class _ConfigScopeContext:
     extensions: dict[str, ExtensionMetadata]
 
 
-def load_effective_scope_config(store: SettingsStore, directory: Path, scope: ConfigScope) -> ProjectConfig:
+def load_effective_scope_config(
+    store: SettingsStore, directory: Path, scope: ConfigScope
+) -> ProjectConfig:
     if scope == ConfigScope.GLOBAL:
         return store.load_global()
     if scope == ConfigScope.TREE:
         return merge_project_configs(
-            [store.load_global(), *(store.load_tree(path) for path in (*reversed(directory.parents), directory))],
+            [
+                store.load_global(),
+                *(
+                    store.load_tree(path)
+                    for path in (*reversed(directory.parents), directory)
+                ),
+            ],
             directory,
         )
-    return load_effective_project_config(store, directory, store.load_project(directory))
+    return load_effective_project_config(
+        store, directory, store.load_project(directory)
+    )
 
 
 def load_run_config(
@@ -177,9 +187,7 @@ def _configure_scope(
         draft.original_project_path = scope_context.directory_path
         context = ConfigContext(
             store=scope_context.store,
-            project_cfg=merge_project_configs(
-                [inherited, config], target_directory
-            ),
+            project_cfg=merge_project_configs([inherited, config], target_directory),
             agents=scope_context.agents,
             bases=scope_context.bases,
             extensions=scope_context.extensions,

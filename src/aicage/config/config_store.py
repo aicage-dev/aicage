@@ -79,5 +79,7 @@ class SettingsStore:
         data = load_yaml(path) if path.exists() else {}
         config = ProjectConfig.from_mapping(config_path, data)
         config.remove_default_false_values()
-        config.agents = {name: agent for name, agent in config.agents.items() if agent.to_mapping()}
+        config.agents = {
+            name: agent for name, agent in config.agents.items() if agent.to_mapping()
+        }
         return config

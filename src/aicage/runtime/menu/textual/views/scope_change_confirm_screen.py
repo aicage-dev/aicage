@@ -13,7 +13,12 @@ from ._cancelable_screen import CancelableScreen
 class ScopeChangeConfirmScreen(CancelableScreen[bool | None]):
     BINDINGS = [Binding("escape", "cancel", "Cancel")]
 
-    def __init__(self, source_scope: ConfigScope, target_scope: ConfigScope, target_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        source_scope: ConfigScope,
+        target_scope: ConfigScope,
+        target_path: Path | None = None,
+    ) -> None:
         super().__init__()
         self._source_scope = source_scope
         self._target_scope = target_scope
