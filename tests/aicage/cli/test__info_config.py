@@ -92,16 +92,25 @@ class EffectiveImageInfoTests(TestCase):
     def test_info_config_uses_default_base_for_effective_image(self) -> None:
         directory = Path("/project")
         store = mock.Mock()
-        store.load_global.return_value = ProjectConfig(path="/", agents={"codex": AgentConfig()})
+        store.load_global.return_value = ProjectConfig(
+            path="/", agents={"codex": AgentConfig()}
+        )
         with (
             mock.patch("aicage.cli._info_config.load_bases", return_value={}),
-            mock.patch("aicage.cli._info_config.load_agents", return_value={"codex": mock.Mock()}),
+            mock.patch(
+                "aicage.cli._info_config.load_agents",
+                return_value={"codex": mock.Mock()},
+            ),
             mock.patch("aicage.cli._info_config.load_extensions", return_value={}),
             mock.patch("aicage.cli._info_config.filter_bases", return_value={"ubuntu"}),
-            mock.patch("aicage.cli._info_config.resolve_image_ref", return_value="base-image") as resolve,
+            mock.patch(
+                "aicage.cli._info_config.resolve_image_ref", return_value="base-image"
+            ) as resolve,
             mock.patch("sys.stdout", new_callable=io.StringIO) as stdout,
         ):
-            info_config._print_effective_image_refs(store, directory, ConfigScope.GLOBAL)
+            info_config._print_effective_image_refs(
+                store, directory, ConfigScope.GLOBAL
+            )
         self.assertIn("codex: base-image", stdout.getvalue())
         self.assertEqual("ubuntu", resolve.call_args.args[2])
         self.assertEqual([], resolve.call_args.args[3])
@@ -113,14 +122,27 @@ class EffectiveImageInfoTests(TestCase):
             path="/", agents={"codex": AgentConfig(base="ubuntu", extensions=["gh"])}
         )
         store.load_tree.side_effect = lambda path: ProjectConfig(
-            path=str(path), agents={"codex": AgentConfig(base="fedora")} if path == directory else {}
+            path=str(path),
+            agents={"codex": AgentConfig(base="fedora")} if path == directory else {},
         )
         with (
             mock.patch("aicage.cli._info_config.load_bases", return_value={}),
-            mock.patch("aicage.cli._info_config.load_agents", return_value={"codex": mock.Mock()}),
-            mock.patch("aicage.cli._info_config.load_extensions", return_value={"gh": mock.Mock()}),
-            mock.patch("aicage.cli._info_config.filter_bases", return_value={"fedora", "ubuntu"}),
-            mock.patch("aicage.cli._info_config.resolve_image_ref", return_value="computed-image") as resolve,
+            mock.patch(
+                "aicage.cli._info_config.load_agents",
+                return_value={"codex": mock.Mock()},
+            ),
+            mock.patch(
+                "aicage.cli._info_config.load_extensions",
+                return_value={"gh": mock.Mock()},
+            ),
+            mock.patch(
+                "aicage.cli._info_config.filter_bases",
+                return_value={"fedora", "ubuntu"},
+            ),
+            mock.patch(
+                "aicage.cli._info_config.resolve_image_ref",
+                return_value="computed-image",
+            ) as resolve,
             mock.patch("sys.stdout", new_callable=io.StringIO) as stdout,
         ):
             info_config._print_effective_image_refs(store, directory, ConfigScope.TREE)
