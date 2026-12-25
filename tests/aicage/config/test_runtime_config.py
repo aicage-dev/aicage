@@ -251,7 +251,9 @@ class RuntimeConfigTests(TestCase):
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
             configure_inherited_config(
-                ConfigScope.GLOBAL, "codex", interaction,
+                ConfigScope.GLOBAL,
+                "codex",
+                interaction,
                 ParsedArgs(False, "", "codex", [], False, [], path="."),
             )
 
@@ -318,7 +320,9 @@ class RuntimeConfigTests(TestCase):
         store.load_tree.return_value = ProjectConfig(path=str(project_path))
         interaction = mock.Mock()
 
-        parsed = ParsedArgs(False, "", "codex", [], None, [], path=str(project_path), base="alpine")
+        parsed = ParsedArgs(
+            False, "", "codex", [], None, [], path=str(project_path), base="alpine"
+        )
 
         def configure_run(
             draft: RunConfigDraft, _context: object, _agent: str
@@ -349,9 +353,7 @@ class RuntimeConfigTests(TestCase):
             ),
             mock.patch("aicage.config.runtime_config.load_extensions", return_value={}),
         ):
-            run_config = load_run_config(
-                "codex", interaction, parsed
-            )
+            run_config = load_run_config("codex", interaction, parsed)
 
         self.assertIsNone(run_config)
         self.assertEqual(2, interaction.configure_run.call_count)
