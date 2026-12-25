@@ -18,14 +18,16 @@ alter saved configs. Separate these operations from `aicage` agent runs.
   saved configs. Command-line overrides for a run remain distinct from saved settings.
 - `aicage-config <agent>` opens the configuration menu without running the agent. It edits or creates the config for the
   selected project path: CWD by default, or the path supplied by `--project`.
+- When the selected project path has no config for the current agent, the editor displays the optional global config
+  and defaults, as it does today.
 - To edit a config associated with a parent directory, select that directory as the project path.
+- Remove `aicage --config` in favor of `aicage-config` with arguments.
 
 Under task 45, project configs do not inherit from other project configs. The nearest config with settings for the
 current agent is combined with the optional global config and defaults.
 
+Update the documentation in `aicage` and `../aicage.wiki` to describe the new workflow.
+
 ## Open questions
 
-1. What should the editor initially display when the selected project path has no config for the current agent?
-2. How should existing `aicage --config` operations and their command-line syntax map to the dedicated command?
-3. How should this workflow change be communicated to existing users, including in the wiki?
-4. Which existing menu and configuration code and prepared commits remain useful after this separation and task 45?
+1. Which existing menu and configuration code and prepared commits remain useful after this separation and task 45?
