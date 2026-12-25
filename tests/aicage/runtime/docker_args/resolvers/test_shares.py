@@ -21,7 +21,12 @@ class ShareResolverTests(TestCase):
         )
 
         self.assertEqual(
-            ResolvedArgs(), shares.resolve(context, "codex", ParsedArgs(False, "", "codex", [], False, [], path="."))
+            ResolvedArgs(),
+            shares.resolve(
+                context,
+                "codex",
+                ParsedArgs(False, "", "codex", [], False, [], path="."),
+            ),
         )
 
     def test_resolve_uses_persisted_agent_shares(self) -> None:
@@ -42,7 +47,11 @@ class ShareResolverTests(TestCase):
             with mock.patch(
                 "aicage.runtime.docker_args.resolvers.shares.Path.cwd", return_value=cwd
             ):
-                resolved = shares.resolve(context, "codex", ParsedArgs(False, "", "codex", [], False, [], path="."))
+                resolved = shares.resolve(
+                    context,
+                    "codex",
+                    ParsedArgs(False, "", "codex", [], False, [], path="."),
+                )
 
         expected_path = (cwd / "data").resolve()
         self.assertEqual(
@@ -259,5 +268,10 @@ class ShareResolverTests(TestCase):
         )
 
         self.assertEqual(
-            ResolvedArgs(), shares.resolve(context, "codex", ParsedArgs(False, "", "codex", [], False, [], path="."))
+            ResolvedArgs(),
+            shares.resolve(
+                context,
+                "codex",
+                ParsedArgs(False, "", "codex", [], False, [], path="."),
+            ),
         )
