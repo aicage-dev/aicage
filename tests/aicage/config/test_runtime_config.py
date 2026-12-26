@@ -39,11 +39,21 @@ class RuntimeConfigTests(TestCase):
             ("debian", None, "debian"),
         ):
             with self.subTest(local=local, inherited=inherited):
-                config = ProjectConfig(path="/", agents={"codex": AgentConfig(base=local)})
-                parent = ProjectConfig(path="/", agents={"codex": AgentConfig(base=inherited)})
+                config = ProjectConfig(
+                    path="/", agents={"codex": AgentConfig(base=local)}
+                )
+                parent = ProjectConfig(
+                    path="/", agents={"codex": AgentConfig(base=inherited)}
+                )
                 with (
-                    mock.patch("aicage.config.runtime_config.filter_bases", return_value={"ubuntu", "debian"}),
-                    mock.patch("aicage.config.runtime_config.resolve_default_base", return_value="ubuntu"),
+                    mock.patch(
+                        "aicage.config.runtime_config.filter_bases",
+                        return_value={"ubuntu", "debian"},
+                    ),
+                    mock.patch(
+                        "aicage.config.runtime_config.resolve_default_base",
+                        return_value="ubuntu",
+                    ),
                 ):
                     _remove_redundant_base(config, parent, "codex", context)
                 self.assertEqual(expected, config.agents["codex"].base)

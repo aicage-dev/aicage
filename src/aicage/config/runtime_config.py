@@ -194,7 +194,9 @@ def _configure_scope(
             draft, context, scope_context.agent
         )
         if not isinstance(result, ConfigScopeChange):
-            _remove_redundant_base(draft.project_cfg, inherited, scope_context.agent, context)
+            _remove_redundant_base(
+                draft.project_cfg, inherited, scope_context.agent, context
+            )
             _save_scope_config(
                 scope_context.store,
                 scope_context.directory_path,
