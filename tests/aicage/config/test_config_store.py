@@ -16,7 +16,9 @@ class ConfigStoreTests(TestCase):
                 store = SettingsStore()
                 project = Path("/project")
                 path = store.project_config_path(project)
-                config = ProjectConfig(path=str(project), agents={"codex": AgentConfig()})
+                config = ProjectConfig(
+                    path=str(project), agents={"codex": AgentConfig()}
+                )
 
                 store.save_project(project, config)
                 self.assertFalse(path.exists())
