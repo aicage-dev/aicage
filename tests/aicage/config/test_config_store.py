@@ -10,6 +10,20 @@ from aicage.config.project_config import AgentConfig, ProjectConfig, _AgentMount
 
 
 class ConfigStoreTests(TestCase):
+    def test_save_project_removes_empty_config(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with mock.patch("aicage.config.config_store.PROJECTS_DIR", Path(tmp_dir)):
+                store = SettingsStore()
+                project = Path("/project")
+                path = store.project_config_path(project)
+                config = ProjectConfig(path=str(project), agents={"codex": AgentConfig()})
+
+                store.save_project(project, config)
+                self.assertFalse(path.exists())
+                path.write_text("agents: {}", encoding="utf-8")
+                store.save_project(project, config)
+                self.assertFalse(path.exists())
+
     def test_increase_indent_indents_list_items(self) -> None:
         content = yaml.dump({"extensions": ["java17"]}, Dumper=_IndentedSafeDumper)
 
@@ -117,11 +131,7 @@ class ConfigStoreTests(TestCase):
 
                 store.save_project(project_path, config)
 
-                saved = yaml.safe_load(
-                    store.project_config_path(project_path).read_text()
-                )
-
-        self.assertEqual({"path": str(project_path), "agents": {}}, saved)
+                self.assertFalse(store.project_config_path(project_path).exists())
 
     def test_load_project_accepts_indentless_list(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
