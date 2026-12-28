@@ -93,7 +93,8 @@ class ConfigApp(
         )
         overview.configure_scope_paths(
             [
-                path for path in reversed(project_path.parents)
+                path
+                for path in reversed(project_path.parents)
                 if agent in store.load_tree(path).agents
             ],
             self._draft.project_path if self._draft.scope == ConfigScope.TREE else None,
@@ -196,7 +197,9 @@ class ConfigApp(
             self._draft.reset_extension_image()
 
     @work(exclusive=True)
-    async def _change_scope(self, scope: ConfigScope, directory_path: Path | None = None) -> None:
+    async def _change_scope(
+        self, scope: ConfigScope, directory_path: Path | None = None
+    ) -> None:
         accepted = await self._push_view(
             ScopeChangeConfirmScreen(self._draft.scope, scope, directory_path)
         )

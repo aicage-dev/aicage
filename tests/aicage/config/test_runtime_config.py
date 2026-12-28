@@ -41,11 +41,21 @@ class RuntimeConfigTests(TestCase):
             ("debian", None, "debian"),
         ):
             with self.subTest(local=local, inherited=inherited):
-                config = ProjectConfig(path="/", agents={"codex": AgentConfig(base=local)})
-                parent = ProjectConfig(path="/", agents={"codex": AgentConfig(base=inherited)})
+                config = ProjectConfig(
+                    path="/", agents={"codex": AgentConfig(base=local)}
+                )
+                parent = ProjectConfig(
+                    path="/", agents={"codex": AgentConfig(base=inherited)}
+                )
                 with (
-                    mock.patch("aicage.config.runtime_config.filter_bases", return_value={"ubuntu", "debian"}),
-                    mock.patch("aicage.config.runtime_config.resolve_default_base", return_value="ubuntu"),
+                    mock.patch(
+                        "aicage.config.runtime_config.filter_bases",
+                        return_value={"ubuntu", "debian"},
+                    ),
+                    mock.patch(
+                        "aicage.config.runtime_config.resolve_default_base",
+                        return_value="ubuntu",
+                    ),
                 ):
                     _remove_redundant_base(config, parent, "codex", context)
                 self.assertEqual(expected, config.agents["codex"].base)
@@ -118,7 +128,12 @@ class RuntimeConfigTests(TestCase):
 
         parsed = ParsedArgs(False, "", "codex", [], None, [], path=str(project))
         _configure_scope(context, ConfigScope.GLOBAL, parsed)
-        self.assertTrue(all(call.args[0].parsed is parsed for call in interaction.configure_run.call_args_list))
+        self.assertTrue(
+            all(
+                call.args[0].parsed is parsed
+                for call in interaction.configure_run.call_args_list
+            )
+        )
 
         self.assertEqual(ancestor, store.save_tree.call_args.args[0])
         draft = interaction.configure_run.call_args.args[0]

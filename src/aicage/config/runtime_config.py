@@ -190,9 +190,7 @@ def _configure_scope(
         draft.original_project_path = scope_context.directory_path
         context = ConfigContext(
             store=scope_context.store,
-            project_cfg=merge_project_configs(
-                [inherited, config], target_directory
-            ),
+            project_cfg=merge_project_configs([inherited, config], target_directory),
             agents=scope_context.agents,
             bases=scope_context.bases,
             extensions=scope_context.extensions,
@@ -201,7 +199,9 @@ def _configure_scope(
             draft, context, scope_context.agent
         )
         if not isinstance(result, ConfigScopeChange):
-            _remove_redundant_base(draft.project_cfg, inherited, scope_context.agent, context)
+            _remove_redundant_base(
+                draft.project_cfg, inherited, scope_context.agent, context
+            )
             _save_scope_config(
                 scope_context.store,
                 target_directory,

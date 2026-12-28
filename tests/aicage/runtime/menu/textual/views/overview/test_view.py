@@ -29,23 +29,36 @@ class OverviewTests(TestCase):
         work = Path(root) / "work"
         team = work / "team"
         project = team / "project"
-        overview = Overview("codex", str(project), OverviewState(None, [], [], False), scope=ConfigScope.TREE)
+        overview = Overview(
+            "codex",
+            str(project),
+            OverviewState(None, [], [], False),
+            scope=ConfigScope.TREE,
+        )
         overview.configure_scope_paths([work, team], team, {})
         selection_list = mock.Mock()
         with mock.patch.object(overview, "query_one", return_value=selection_list):
             overview.refresh_scope(ConfigScope.TREE)
         options = selection_list.add_options.call_args.args[0]
         self.assertEqual(str(team), overview._scope_path())
-        self.assertEqual([ConfigScopeChange(ConfigScope.GLOBAL), ConfigScopeChange(ConfigScope.TREE, work),
-                          ConfigScopeChange(ConfigScope.TREE, team), ConfigScopeChange(ConfigScope.TREE, project),
-                          ConfigScopeChange(ConfigScope.PROJECT)],
-                         [item.value for item in options])
+        self.assertEqual(
+            [
+                ConfigScopeChange(ConfigScope.GLOBAL),
+                ConfigScopeChange(ConfigScope.TREE, work),
+                ConfigScopeChange(ConfigScope.TREE, team),
+                ConfigScopeChange(ConfigScope.TREE, project),
+                ConfigScopeChange(ConfigScope.PROJECT),
+            ],
+            [item.value for item in options],
+        )
         self.assertEqual(f"{'Tree':<7}: {team}", str(options[2].prompt))
         self.assertEqual(f"Project: {project}", str(options[4].prompt))
 
     def test_on_selection_list_selection_toggled_requests_ancestor(self) -> None:
         work = Path(Path.cwd().anchor) / "work"
-        overview = Overview("codex", str(work / "project"), OverviewState(None, [], [], False))
+        overview = Overview(
+            "codex", str(work / "project"), OverviewState(None, [], [], False)
+        )
         event = mock.Mock()
         event.selection_list.id = "scope_overview_list"
         event.selection.value = ConfigScopeChange(ConfigScope.TREE, work)
@@ -296,7 +309,9 @@ class OverviewTests(TestCase):
 
     def test_on_selection_list_selection_toggled_requests_project_scope(self) -> None:
         overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False),
+            "codex",
+            "/test-tmp/project",
+            OverviewState(None, [], [], False),
             scope=ConfigScope.GLOBAL,
         )
         event = mock.Mock()
@@ -319,7 +334,9 @@ class OverviewTests(TestCase):
         with mock.patch.object(overview, "post_message") as post_message_mock:
             overview.on_selection_list_selection_toggled(event)
 
-        event.selection_list.select.assert_called_once_with(ConfigScopeChange(ConfigScope.PROJECT))
+        event.selection_list.select.assert_called_once_with(
+            ConfigScopeChange(ConfigScope.PROJECT)
+        )
         self.assertIsNone(event.selection_list.highlighted)
         post_message_mock.assert_not_called()
 

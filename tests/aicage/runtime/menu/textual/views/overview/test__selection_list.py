@@ -6,7 +6,9 @@ from textual.widgets import SelectionList
 
 from aicage.cli_types import ConfigScope
 from aicage.runtime.menu.scope_change import ConfigScopeChange
-from aicage.runtime.menu.textual.views.overview._selection_list import _ScopeSelectionList
+from aicage.runtime.menu.textual.views.overview._selection_list import (
+    _ScopeSelectionList,
+)
 
 
 class TestScopeSelectionList(TestCase):
