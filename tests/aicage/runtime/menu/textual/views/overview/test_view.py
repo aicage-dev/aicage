@@ -1,4 +1,3 @@
-from pathlib import Path
 from unittest import IsolatedAsyncioTestCase, TestCase, mock
 
 from textual import events
@@ -8,7 +7,6 @@ from textual.widgets import Button, SelectionList, Static
 
 from aicage.cli_types import ConfigScope, ParsedArgs
 from aicage.config.project_config import AgentConfig
-from aicage.runtime.menu.scope_change import ConfigScopeChange
 from aicage.runtime.menu.textual._models import (
     BuiltInShareSource,
     BuiltInShareValue,
@@ -24,37 +22,6 @@ from ...._test_support import _build_context, _build_draft
 
 
 class OverviewTests(TestCase):
-    def test_configure_scope_paths_displays_absolute_paths(self) -> None:
-        root = Path.cwd().anchor
-        work = Path(root) / "work"
-        team = work / "team"
-        project = team / "project"
-        overview = Overview("codex", str(project), OverviewState(None, [], [], False), scope=ConfigScope.TREE)
-        overview.configure_scope_paths([work, team], team, {})
-        selection_list = mock.Mock()
-        with mock.patch.object(overview, "query_one", return_value=selection_list):
-            overview.refresh_scope(ConfigScope.TREE)
-        options = selection_list.add_options.call_args.args[0]
-        self.assertEqual(str(team), overview._scope_path())
-        self.assertEqual([ConfigScopeChange(ConfigScope.GLOBAL), ConfigScopeChange(ConfigScope.TREE, work),
-                          ConfigScopeChange(ConfigScope.TREE, team), ConfigScopeChange(ConfigScope.TREE, project),
-                          ConfigScopeChange(ConfigScope.PROJECT)],
-                         [item.value for item in options])
-        self.assertEqual(f"{'Tree':<7}: {team}", str(options[2].prompt))
-        self.assertEqual(f"Project: {project}", str(options[4].prompt))
-
-    def test_on_selection_list_selection_toggled_requests_ancestor(self) -> None:
-        work = Path(Path.cwd().anchor) / "work"
-        overview = Overview("codex", str(work / "project"), OverviewState(None, [], [], False))
-        event = mock.Mock()
-        event.selection_list.id = "scope_overview_list"
-        event.selection.value = ConfigScopeChange(ConfigScope.TREE, work)
-        with mock.patch.object(overview, "post_message") as post_message:
-            overview.on_selection_list_selection_toggled(event)
-        request = post_message.call_args.args[0]
-        self.assertEqual(ConfigScope.TREE, request.scope)
-        self.assertEqual(work, request.directory_path)
-
     def test_section_label_dims_summary(self) -> None:
         overview = Overview(
             "codex", "/test-tmp/project", OverviewState(None, [], [], False)
@@ -283,7 +250,7 @@ class OverviewTests(TestCase):
         )
         event = mock.Mock()
         event.selection_list.id = "scope_overview_list"
-        event.selection.value = ConfigScopeChange(ConfigScope.GLOBAL)
+        event.selection.value = "global"
         event.selection_list.selected = ["global"]
 
         with mock.patch.object(overview, "post_message") as post_message_mock:
@@ -303,7 +270,7 @@ class OverviewTests(TestCase):
         )
         event = mock.Mock()
         event.selection_list.id = "scope_overview_list"
-        event.selection.value = ConfigScopeChange(ConfigScope.PROJECT)
+        event.selection.value = "project"
 
         with mock.patch.object(overview, "post_message") as post_message_mock:
             overview.on_selection_list_selection_toggled(event)
@@ -316,12 +283,12 @@ class OverviewTests(TestCase):
         )
         event = mock.Mock()
         event.selection_list.id = "scope_overview_list"
-        event.selection.value = ConfigScopeChange(ConfigScope.PROJECT)
+        event.selection.value = "project"
 
         with mock.patch.object(overview, "post_message") as post_message_mock:
             overview.on_selection_list_selection_toggled(event)
 
-        event.selection_list.select.assert_called_once_with(ConfigScopeChange(ConfigScope.PROJECT))
+        event.selection_list.select.assert_called_once_with(ConfigScope.PROJECT)
         self.assertIsNone(event.selection_list.highlighted)
         post_message_mock.assert_not_called()
 
