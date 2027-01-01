@@ -19,7 +19,9 @@ class HomeGuardTests(TestCase):
         ]
 
         with (
-            mock.patch("aicage.runtime.mounts.safety.Path.home", return_value=home_path),
+            mock.patch(
+                "aicage.runtime.mounts.safety.Path.home", return_value=home_path
+            ),
             self.assertRaises(AicageError) as ctx,
         ):
             resolver._validate_home_mount_safety(mounts)
@@ -45,7 +47,9 @@ class HomeGuardTests(TestCase):
         ]
 
         with (
-            mock.patch("aicage.runtime.mounts.safety.Path.home", return_value=home_path),
+            mock.patch(
+                "aicage.runtime.mounts.safety.Path.home", return_value=home_path
+            ),
             self.assertRaises(AicageError) as ctx,
         ):
             resolver._validate_home_mount_safety(mounts)
@@ -71,7 +75,9 @@ class HomeGuardTests(TestCase):
             ),
         ]
 
-        with mock.patch("aicage.runtime.mounts.safety.Path.home", return_value=home_path):
+        with mock.patch(
+            "aicage.runtime.mounts.safety.Path.home", return_value=home_path
+        ):
             resolver._validate_home_mount_safety(mounts)
 
     @staticmethod
