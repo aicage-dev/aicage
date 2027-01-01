@@ -18,7 +18,9 @@ class ShareMountsTests(TestCase):
             home.mkdir()
             alias = Path(tmp_dir) / "alias"
             alias.symlink_to(home, target_is_directory=True)
-            with mock.patch("aicage.runtime.mounts.safety.Path.home", return_value=home):
+            with mock.patch(
+                "aicage.runtime.mounts.safety.Path.home", return_value=home
+            ):
                 for value in (str(home), f"{home}:ro", str(home.parent), str(alias)):
                     with self.subTest(value=value):
                         with self.assertRaisesRegex(AicageError, "expose your home"):

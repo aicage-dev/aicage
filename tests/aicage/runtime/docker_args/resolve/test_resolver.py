@@ -56,7 +56,9 @@ class ResolverTests(TestCase):
                     ),
                 ) as docker_mock,
                 mock.patch(f"{_MODULE}.shares.resolve", return_value=ResolvedArgs()),
-                mock.patch("aicage.runtime.mounts.safety.Path.home", return_value=home_path),
+                mock.patch(
+                    "aicage.runtime.mounts.safety.Path.home", return_value=home_path
+                ),
             ):
                 mounts, env = resolver.resolve_docker_args(
                     context, "codex", parsed, Path.cwd().resolve()
@@ -116,7 +118,10 @@ class ResolverTests(TestCase):
             mock.patch(f"{_MODULE}.git_root.resolve", return_value=ResolvedArgs()),
             mock.patch(f"{_MODULE}.docker_socket.resolve", return_value=ResolvedArgs()),
             mock.patch(f"{_MODULE}.shares.resolve", return_value=ResolvedArgs()),
-            mock.patch("aicage.runtime.mounts.safety.Path.home", return_value=Path("/test-tmp/home")),
+            mock.patch(
+                "aicage.runtime.mounts.safety.Path.home",
+                return_value=Path("/test-tmp/home"),
+            ),
         ):
             resolver.resolve_docker_args(
                 context, "codex", self._build_parsed(), Path.cwd().resolve()
@@ -152,7 +157,9 @@ class ResolverTests(TestCase):
                     f"{_MODULE}.docker_socket.resolve", return_value=ResolvedArgs()
                 ),
                 mock.patch(f"{_MODULE}.shares.resolve", return_value=ResolvedArgs()),
-                mock.patch("aicage.runtime.mounts.safety.Path.home", return_value=home_path),
+                mock.patch(
+                    "aicage.runtime.mounts.safety.Path.home", return_value=home_path
+                ),
             ):
                 mounts, env = resolver.resolve_docker_args(
                     context, "codex", parsed, Path.cwd().resolve()

@@ -13,7 +13,9 @@ class AddShareScreenTests(TestCase):
         path_input = mock.Mock(value=str(Path.home()))
         read_only_toggle = mock.Mock(value=True)
         with (
-            mock.patch.object(screen, "query_one", side_effect=[path_input, read_only_toggle]),
+            mock.patch.object(
+                screen, "query_one", side_effect=[path_input, read_only_toggle]
+            ),
             mock.patch.object(screen, "dismiss") as dismiss,
             mock.patch.object(screen, "notify") as notify,
         ):
