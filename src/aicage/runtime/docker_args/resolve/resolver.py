@@ -5,9 +5,9 @@ from aicage.cli_types import ParsedArgs
 from aicage.config.context import ConfigContext
 from aicage.config.project_config import AgentConfig
 from aicage.docker.runtime import get_active_docker_host
-from aicage.errors import AicageError
 from aicage.paths import container_project_path
 from aicage.runtime.env_vars import _AICAGE_WORKSPACE
+from aicage.runtime.mounts.safety import validate_home_mount
 from aicage.runtime.run_args import BindMountSpec, EnvVar
 
 from ..resolvers import (
@@ -70,17 +70,7 @@ def _validate_home_mount_safety(mounts: list[BindMountSpec], host_home: Path) ->
     for mount in mounts:
         if _is_active_windows_docker_named_pipe_mount(mount):
             continue
-        host_path = mount.host_path.resolve()
-        if host_path == host_home or host_path in host_home.parents:
-            raise AicageError(
-                "Refusing to start: this would expose your home directory to the container via "
-                f"{host_path}.\n"
-                "Use one of these safer options instead:\n"
-                "- Start aicage from the project repository directory. If needed, add folders and files "
-                "outside it with `--share <path>`.\n"
-                "- For multi-project setups, keep repositories under a directory such as "
-                "~/workspace and start aicage from there.",
-            )
+        validate_home_mount(mount.host_path, host_home)
 
 
 def _is_active_windows_docker_named_pipe_mount(mount: BindMountSpec) -> bool:
