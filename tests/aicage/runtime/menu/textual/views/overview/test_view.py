@@ -263,7 +263,9 @@ class OverviewTests(TestCase):
 
     def test_on_selection_list_selection_toggled_requests_project_scope(self) -> None:
         overview = Overview(
-            "codex", "/test-tmp/project", OverviewState(None, [], [], False),
+            "codex",
+            "/test-tmp/project",
+            OverviewState(None, [], [], False),
             scope=ConfigScope.GLOBAL,
         )
         event = mock.Mock()

@@ -77,7 +77,9 @@ class InfoConfigTests(TestCase):
             config = root / "tree.yml"
             config.write_text("agents: {}\n", encoding="utf-8")
             store = mock.Mock()
-            store.tree_config_path.side_effect = lambda path: config if path == root else root / "missing"
+            store.tree_config_path.side_effect = lambda path: (
+                config if path == root else root / "missing"
+            )
             with (
                 mock.patch("aicage.cli._info_config.SettingsStore", return_value=store),
                 mock.patch("aicage.cli._info_config.Path.cwd", return_value=project),
@@ -93,7 +95,9 @@ class InfoConfigTests(TestCase):
             config = directory / "tree.yml"
             config.write_text("", encoding="utf-8")
             store = mock.Mock()
-            store.tree_config_path.side_effect = lambda path: config if path == directory else directory / "missing"
+            store.tree_config_path.side_effect = lambda path: (
+                config if path == directory else directory / "missing"
+            )
             with (
                 mock.patch("aicage.cli._info_config.SettingsStore", return_value=store),
                 mock.patch("aicage.cli._info_config.Path.cwd", return_value=directory),
