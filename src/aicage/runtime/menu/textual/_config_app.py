@@ -81,18 +81,11 @@ class ConfigApp(
         self._state = self._initial_state()
 
     def compose(self) -> ComposeResult:
-        project_path = self._draft.project_path
-        store = self._config_context.store
-        agent = self._draft.agent
         yield Overview(
-            agent,
+            self._draft.agent,
             self._draft.project_cfg.path,
             self._state,
             self._draft.scope,
-            {
-                ConfigScope.GLOBAL: agent in store.load_global().agents,
-                ConfigScope.TREE: agent in store.load_tree(project_path).agents,
-            },
         )
 
     def on_mount(self) -> None:

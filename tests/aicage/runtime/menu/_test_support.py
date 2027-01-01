@@ -42,12 +42,8 @@ def _build_draft(
 
 
 def _build_context() -> ConfigContext:
-    store = mock.Mock()
-    store.load_global.return_value = ProjectConfig(path="/")
-    store.load_tree.side_effect = lambda path: ProjectConfig(path=str(path))
-    store.load_project.side_effect = lambda path: ProjectConfig(path=str(path))
     return ConfigContext(
-        store=store,
+        store=mock.Mock(),
         project_cfg=ProjectConfig(path=_project_directory.name, agents={}),
         agents={
             "codex": AgentMetadata(
